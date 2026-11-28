@@ -9,6 +9,11 @@ export default defineConfig({
         host: "127.0.0.1",
         port: 3000,
         strictPort: true,
+        // A debug window asks this server for its lists, and the server forwards them to the local
+        // data server the app started on port 3001, so the page and its data share one origin.
+        proxy: {
+            "/data": "http://127.0.0.1:3001",
+        },
     },
     build: {
         outDir: "build",

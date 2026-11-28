@@ -23,6 +23,7 @@
         <SelfContained>true</SelfContained>
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
         <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+        <PublishReadyToRun>true</PublishReadyToRun>
         <PublishTrimmed>true</PublishTrimmed>
         <TrimMode>partial</TrimMode>
         <!-- Suppress trim warnings from third-party libraries -->
@@ -37,7 +38,11 @@
         <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0"/>
         <!-- PhotinoNETUtils is built against Microsoft.Extensions 11; keep this in step with it. -->
         <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="11.0.0" />
-        <PackageReference Include="Photino.NET" Version="4.0.16" />
+        <!-- Photino.NET comes from Libs, the build the app is developed against: the packaged one does
+             not have the resource handler this app serves its page with. -->
+        <Reference Include="Photino.NET">
+            <HintPath>Libs\Photino.NET.dll</HintPath>
+        </Reference>
         <PackageReference Include="securifybv.ShellLink" Version="0.1.0" />
         <PackageReference Include="Serilog" Version="4.4.0" />
         <PackageReference Include="Serilog.Expressions" Version="5.0.0"/>
@@ -114,4 +119,21 @@
         <EmbeddedResource Include="Resources\**" />
     </ItemGroup>
 
+
+    <!-- The native library comes from Libs beside the project; it has to sit next to the executable
+         in a build and in a publish, for Windows and for Linux. -->
+    <ItemGroup>
+        <PhotinoNativeLibrary Include="Libs\Photino.Native.dll"
+                              Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))"/>
+        <PhotinoNativeLibrary Include="Libs\Photino.Native.so"
+                              Condition="'$(RuntimeIdentifier)' == 'linux-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Linux')))"/>
+    </ItemGroup>
+
+    <Target Name="CopyPhotinoNativeOnBuild" AfterTargets="Build" Condition="'@(PhotinoNativeLibrary)' != ''">
+        <Copy SourceFiles="@(PhotinoNativeLibrary)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true"/>
+    </Target>
+
+    <Target Name="CopyPhotinoNativeOnPublish" AfterTargets="Publish" Condition="'@(PhotinoNativeLibrary)' != ''">
+        <Copy SourceFiles="@(PhotinoNativeLibrary)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true"/>
+    </Target>
 </Project>

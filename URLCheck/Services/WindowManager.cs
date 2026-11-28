@@ -1,6 +1,7 @@
 using System.Drawing;
 using JetBrains.Annotations;
 using Photino.NET;
+using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Messaging;
 using PhotinoNetUtils.Platform;
 using PhotinoNetUtils.Services;
@@ -115,6 +116,31 @@ internal partial class WindowManager
 
     /// <summary>Address the windows load the interface from, set before the host window is created.</summary>
     public string AppUrl { get; set; } = "";
+
+    /// <summary>The scheme the page is served from, for example <c>urlcheck</c>.</summary>
+    public const string AppScheme = "urlcheck";
+
+    /// <summary>
+    ///     Serves the interface and the page's calls over <see cref="AppScheme" />. Set before the
+    ///     window is created; a debug build leaves it null and loads the interface from Vite.
+    /// </summary>
+    public SchemeServer? Scheme { get; set; }
+
+    /// <summary>Answers the page's requests; every window that loads the scheme needs this.</summary>
+    private PhotinoResourceResponse? HandleResource(object sender, ulong requestId, string method, string url,
+                                                    string headers, ReadOnlyMemory<byte> body)
+    {
+        // A null answer means "reply later", so it must not be turned into a 404 here.
+        if (Scheme is { } scheme)
+            return scheme.Handle(sender, requestId, method, url, headers, body);
+
+        return new PhotinoResourceResponse
+        {
+            StatusCode = 404,
+            Headers = "Content-Type: text/plain",
+            Body = new MemoryStream("Not found"u8.ToArray())
+        };
+    }
 
     /// <summary>When true the host window is shown at startup instead of hiding to the tray.</summary>
     public bool ShowMainWindowOnStartup { get; set; }
@@ -281,6 +307,8 @@ internal partial class WindowManager
             .SetMinimized(!ShowMainWindowOnStartup)
             .RegisterWebMessageReceivedHandler((sender, message) =>
                 _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
+            // Everything the page asks for arrives through the app's own scheme.
+            .RegisterResourceHandler(AppScheme, HandleResource)
             .RegisterWindowClosingHandler((_, _) =>
             {
                 // Stay resident: closing the host window hides it instead of shutting down.
@@ -556,6 +584,7 @@ internal partial class WindowManager
                 // close button, for instance — would destroy the native window while this reference
                 // lives on, and the button would then never appear again.
                 .RegisterWindowClosingHandler((_, _) => true)
+                .RegisterResourceHandler(AppScheme, HandleResource)
                 .RegisterWebMessageReceivedHandler((sender, message) =>
                     _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message));
 
@@ -724,6 +753,7 @@ internal partial class WindowManager
                 .SetTitle(Constants.PopupTitle)
                 .SetTemporaryFilesPath(WebViewDataPath)
                 .SetContextMenuEnabled(false)
+                .RegisterResourceHandler(AppScheme, HandleResource)
                 .RegisterWebMessageReceivedHandler((sender, message) =>
                     _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
                 .RegisterWindowClosingHandler((_, _) =>

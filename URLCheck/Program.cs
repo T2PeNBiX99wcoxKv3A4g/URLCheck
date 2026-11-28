@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using PhotinoNetUtils;
+using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Interop;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
@@ -14,9 +15,6 @@ using URLCheck.Messaging;
 using URLCheck.Platform;
 using URLCheck.Scripting;
 using URLCheck.Services;
-#if !DEBUG // Don't remove it !!!
-using PhotinoNetUtils.Hosting;
-#endif
 
 namespace URLCheck;
 //NOTE: To hide the console window, go to the project properties and change the Output Type to Windows Application.
@@ -71,16 +69,32 @@ internal static class Program
                 return;
             }
 
-#if !DEBUG
-            // Kestrel binds to an OS-assigned port, so several Photino apps can run side by side
-            // without racing for the default 8000. The content root is a folder we own, which keeps
-            // the web root out of the executable's directory.
+            // One local server for both builds: the built interface and the app's own scheme in a
+            // release build, the data routes for the dev server in a debug build. The content root is
+            // a folder we own, which keeps the web root out of the executable's directory.
             using var staticServer = StaticServer.Start(Constants.DataDirectory,
-                map: (app, token) => DataRoutes.Map(app, token));
-            DataPlaneService.DataUrl = staticServer.DataUrl;
-            var appUrl = $"{staticServer.BaseUrl}/index.html?v={AppIdentity.BuildToken}";
+                map: (app, token) => DataRoutes.Map(app, token),
+                scheme: WindowManager.AppScheme,
+#if DEBUG
+                // Vite forwards /data to this fixed port, so the page and its data share one origin.
+                useUnixSocket: false,
+                port: 3001,
+                relativeDataUrl: true
 #else
-            const string appUrl = "http://127.0.0.1:3000";
+                // A release build listens on a Unix domain socket: no port exists at all.
+                useUnixSocket: true
+#endif
+            );
+            DataPlaneService.DataUrl = staticServer.DataUrl;
+
+#if !DEBUG
+            // The page is loaded from the app's own scheme: .NET answers every asset, every call and
+            // every data route behind it, so there is no address, port or token in the URL.
+            var appUrl = $"{WindowManager.AppScheme}://app/index.html?v={AppIdentity.BuildToken}";
+#else
+            // A Debug build always talks to the Vite dev server, which is where hot reload lives. The
+            // build token keeps a web view from showing a cached document after a rebuild.
+            var appUrl = $"{Constants.DevServerUrl}/index.html?v={AppIdentity.BuildToken}";
 #endif
 
             Log.Information("Serving React app at {AppUrl}", appUrl);
@@ -114,6 +128,12 @@ internal static class Program
             manager.AppUrl = appUrl;
             manager.ShowMainWindowOnStartup = showMainWindow;
             manager.IconPath = iconPath;
+
+#if !DEBUG
+            // One origin for the page, its assets, its calls and its data.
+            manager.Scheme = SchemeServer.Create(Constants.DataDirectory, typeof(Program).Assembly)
+                .ForwardData(staticServer);
+#endif
 
             using var appInfo = new AppInfoService(new AppInfoOptions(
                 typeof(Program).Assembly,

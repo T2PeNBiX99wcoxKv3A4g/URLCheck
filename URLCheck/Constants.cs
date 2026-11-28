@@ -17,6 +17,9 @@ public static class Constants
 
     public const string Name = "URLCheck";
     public const string WindowTitle = Name;
+
+    /// <summary>The Vite dev server a Debug build loads the interface from.</summary>
+    public const string DevServerUrl = "http://127.0.0.1:3000";
     public const string PopupTitle = "Popup";
 
     /// <summary>
