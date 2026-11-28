@@ -12,6 +12,12 @@ namespace URLCheck.Platform;
 [Singleton]
 internal partial class WindowsWindowPlatform  : IWindowPlatform
 {
+    /// <summary>
+    ///     HWND_TOPMOST. <see cref="PhotinoWindow.SetTopMost" /> sets the same style, but the button has
+    ///     to be shown, placed and sized in one call: a separate move can be swallowed by the show.
+    /// </summary>
+    private static readonly IntPtr HwndTopMost = new(-1);
+
     /// <summary>The native frame rounds the window and draws its border, so the interface does not.</summary>
     public bool DrawsWindowCorners => false;
 
@@ -36,9 +42,7 @@ internal partial class WindowsWindowPlatform  : IWindowPlatform
         NativeMethods.SetForegroundWindow(handle);
     });
 
-    public void KeepOnTop(PhotinoWindow window) => UseHandle(window, handle =>
-        NativeMethods.SetWindowPos(handle, NativeMethods.HwndTopMost, 0, 0, 0, 0,
-            NativeMethods.SwpNoMove | NativeMethods.SwpNoSize | NativeMethods.SwpNoActivate));
+    public void KeepOnTop(PhotinoWindow window) => window.SetTopMost(true);
 
     public void Resize(PhotinoWindow window, int width, int height)
     {
@@ -124,7 +128,7 @@ internal partial class WindowsWindowPlatform  : IWindowPlatform
         UseHandle(window, handle =>
         {
             NativeMethods.ShowWindow(handle, NativeMethods.SwShowNoActivate);
-            NativeMethods.SetWindowPos(handle, NativeMethods.HwndTopMost, placed.Left, placed.Top, size, size,
+            NativeMethods.SetWindowPos(handle, HwndTopMost, placed.Left, placed.Top, size, size,
                 NativeMethods.SwpNoActivate | NativeMethods.SwpShowWindow);
             ClipToCircle(handle, size);
         });

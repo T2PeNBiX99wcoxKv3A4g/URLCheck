@@ -10,10 +10,13 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <!-- WinRT interop goes through built-in COM; trimming disables it unless asked. -->
         <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-        <!-- Generate embedded file manifest when using the Photino.NET StaticFileServer -->
+        <!-- Generate embedded file manifest when the interface is served from embedded resources -->
         <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
         <RootNamespace>URLCheck</RootNamespace>
         <Version>1.21.2</Version>
+        <!-- A reference's XML file is IntelliSense text the running app never reads. The Windows SDK
+             projection's is 13 MB, larger than anything else we ship, so it stays out. -->
+        <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
         <!-- Explorer/taskbar icon; also embedded (Resources\**) so the tray can load it at runtime. -->
         <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
     </PropertyGroup>
@@ -23,12 +26,20 @@
         <SelfContained>true</SelfContained>
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
         <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+        <!-- Ahead-of-time compiled code: the JIT was the largest part of the time between the process
+             starting and the window appearing. -->
         <PublishReadyToRun>true</PublishReadyToRun>
         <PublishTrimmed>true</PublishTrimmed>
         <TrimMode>partial</TrimMode>
         <!-- Suppress trim warnings from third-party libraries -->
         <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
     </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Checks leave short-lived buffers behind and the runtime is happy to hoard them while the
+             machine has free memory, so the collector is told to be eager about giving it back. -->
+        <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+    </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />

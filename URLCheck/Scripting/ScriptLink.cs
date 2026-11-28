@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.WebUtilities;
-
 namespace URLCheck.Scripting;
 
 /// <summary>
@@ -16,12 +14,27 @@ internal static class ScriptLink
             !string.Equals(uri.Host, "script", StringComparison.OrdinalIgnoreCase))
             return null;
 
-        if (!QueryHelpers.ParseQuery(uri.Query).TryGetValue("url", out var values))
+        if (QueryValue(uri.Query, "url") is not { Length: > 0 } value)
             return null;
 
-        return Uri.TryCreate(values.ToString(), UriKind.Absolute, out var script) &&
+        return Uri.TryCreate(value, UriKind.Absolute, out var script) &&
                script.Scheme is "http" or "https"
             ? script.AbsoluteUri
             : null;
+    }
+
+    /// <summary>The decoded value of one query parameter, or null when the query does not carry it.</summary>
+    private static string? QueryValue(string query, string key)
+    {
+        foreach (var pair in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var equals = pair.IndexOf('=');
+            var name = equals < 0 ? pair : pair[..equals];
+
+            if (name.Equals(key, StringComparison.OrdinalIgnoreCase))
+                return equals < 0 ? "" : Uri.UnescapeDataString(pair[(equals + 1)..].Replace('+', ' '));
+        }
+
+        return null;
     }
 }

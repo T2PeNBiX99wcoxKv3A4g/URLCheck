@@ -1,7 +1,6 @@
 using System.Drawing;
 using JetBrains.Annotations;
 using Photino.NET;
-using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Messaging;
 using PhotinoNetUtils.Platform;
 using PhotinoNetUtils.Services;
@@ -86,6 +85,12 @@ internal partial class WindowManager
     /// <summary>Whether the host window's interface has reported in; before that, messages crash.</summary>
     private bool _mainWindowReady;
 
+    /// <summary>
+    ///     Whether the host window is maximized, as this app last asked for it. Some compositors never
+    ///     report the state back, so the toggle needs an answer of its own to alternate reliably.
+    /// </summary>
+    private bool _maximized;
+
     /// <summary>The popup's URL when it was too long to travel in the start URL; null once delivered.</summary>
     private string? _pendingPopupUrl;
 
@@ -124,7 +129,7 @@ internal partial class WindowManager
     ///     Serves the interface and the page's calls over <see cref="AppScheme" />. Set before the
     ///     window is created; a debug build leaves it null and loads the interface from Vite.
     /// </summary>
-    public SchemeServer? Scheme { get; set; }
+    public AppScheme? Scheme { get; set; }
 
     /// <summary>Answers the page's requests; every window that loads the scheme needs this.</summary>
     private PhotinoResourceResponse? HandleResource(object sender, ulong requestId, string method, string url,
@@ -158,6 +163,11 @@ internal partial class WindowManager
     public event Action? MainWindowCreated;
 
     /// <summary>Handles the <c>popup.*</c> and <c>window.*</c> messages.</summary>
+    /// <remarks>
+    ///     The window a message belongs to is the one this class created, not the one the call
+    ///     reports: the scheme transport answers every window's request through one handler, so the
+    ///     sender is whichever window registered it first.
+    /// </remarks>
     private async Task<NativeResponse?> HandleMessageAsync(NativeContext context)
     {
         switch (context.Request.Type)
@@ -192,7 +202,7 @@ internal partial class WindowManager
             }
 
             case "popup.close":
-                CloseWindow(context.Window);
+                CloseWindow(_popupWindow ?? context.Window);
                 return null;
 
             case "share.url":
@@ -205,7 +215,7 @@ internal partial class WindowManager
                 if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
                     return context.Fail("share.url.result", "error.unsupported");
 
-                if (context.Window is not { } shareWindow)
+                if ((_popupWindow ?? _mainWindow) is not { } shareWindow)
                     return context.Fail("share.url.result", "error.unsupported");
 
                 try
@@ -242,12 +252,12 @@ internal partial class WindowManager
 
             case "popup.ready":
                 _popupReady = true;
-                FlushPendingPopupUrl(context.Window);
+                FlushPendingPopupUrl(_popupWindow ?? context.Window);
                 return null;
 
             case "selection.ready":
                 _selectionReady = true;
-                FlushPendingSelectionUrl(context.Window);
+                FlushPendingSelectionUrl(_buttonWindow ?? context.Window);
                 return null;
 
             case "clipboard.read":
@@ -257,31 +267,31 @@ internal partial class WindowManager
             {
                 var height = context.Payload<PopupResizeRequest>()?.Height ?? 0;
                 if (height > 0)
-                    Invoke(context.Window, window => _platform.Resize(window, window.Width, height));
+                    Invoke(_popupWindow ?? context.Window, window => _platform.Resize(window, window.Width, height));
 
                 return null;
             }
 
             case "window.minimize":
-                Invoke(context.Window ?? _mainWindow, window => window.SetMinimized(true));
+                Invoke(_mainWindow, window => window.SetMinimized(true));
                 return null;
 
             case "window.toggleMaximize":
-                Invoke(context.Window ?? _mainWindow, ToggleMaximize);
+                Invoke(_mainWindow, ToggleMaximize);
                 return null;
 
             case "window.close":
-                CloseWindow(context.Window ?? _mainWindow);
+                CloseWindow(_mainWindow);
                 return null;
 
             case "window.drag":
-                Invoke(context.Window ?? _mainWindow, BeginWindowDrag);
+                Invoke(_mainWindow, BeginWindowDrag);
                 return null;
 
             case "window.resize":
             {
                 var direction = context.Payload<WindowResizeRequest>()?.Direction ?? "";
-                Invoke(context.Window ?? _mainWindow, window => BeginWindowResize(window, direction));
+                Invoke(_mainWindow, window => BeginWindowResize(window, direction));
 
                 return null;
             }
@@ -296,6 +306,9 @@ internal partial class WindowManager
         PrepareWebViewData();
 
         var window = new PhotinoWindow()
+            // The native layer logs every property and every message it handles. That is useful while
+            // debugging and floods the log with payloads otherwise.
+            .SetLogVerbosity(Constants.IsDebugMode ? 3 : 0)
             .SetTitle(Constants.WindowTitle)
             .SetTemporaryFilesPath(WebViewDataPath)
             .SetUseOsDefaultSize(false)
@@ -307,6 +320,10 @@ internal partial class WindowManager
             .SetMinimized(!ShowMainWindowOnStartup)
             .RegisterWebMessageReceivedHandler((sender, message) =>
                 _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
+            // The maximize state is reported back when the window manager changes it, not only when
+            // this app asks, so the interface's button always matches the window.
+            .RegisterMaximizedHandler((_, _) => NotifyWindowState(_maximized = true))
+            .RegisterRestoredHandler((_, _) => NotifyWindowState(_maximized = false))
             // Everything the page asks for arrives through the app's own scheme.
             .RegisterResourceHandler(AppScheme, HandleResource)
             .RegisterWindowClosingHandler((_, _) =>
@@ -566,6 +583,7 @@ internal partial class WindowManager
         return Try.Run<PhotinoWindow?>(() =>
         {
             var button = _platform.CreateSelectionButtonWindow(_mainWindow)
+                .SetLogVerbosity(Constants.IsDebugMode ? 3 : 0)
                 .SetTitle(Constants.SelectionButtonTitle)
                 .SetTemporaryFilesPath(WebViewDataPath)
                 .SetContextMenuEnabled(false)
@@ -620,6 +638,10 @@ internal partial class WindowManager
     {
         Log.Information("Hiding the main window");
         Invoke(_mainWindow, _platform.Hide);
+
+        // A window nobody can see is the best moment to hand the heap back. The web view has its own
+        // process, so this only trims what the host itself hoards.
+        AppMemory.TrimWhenIdle();
     }
 
     public void ShowMainWindow(string? tab = null)
@@ -750,6 +772,7 @@ internal partial class WindowManager
 
             // Top-level on Win32, a transient child of the host on GTK (see CreatePopupWindow).
             var popup = _platform.CreatePopupWindow(_mainWindow)
+                .SetLogVerbosity(Constants.IsDebugMode ? 3 : 0)
                 .SetTitle(Constants.PopupTitle)
                 .SetTemporaryFilesPath(WebViewDataPath)
                 .SetContextMenuEnabled(false)
@@ -892,35 +915,23 @@ internal partial class WindowManager
     }
 
     /// <summary>Starts a native move from the interface's own title bar.</summary>
-    private static void BeginWindowDrag(PhotinoWindow window)
-    {
-        if (OperatingSystem.IsWindows())
-            WindowDrag.Begin(window.WindowHandle);
-        else if (OperatingSystem.IsLinux())
-            LinuxWindow.BeginDrag(window.Title);
-    }
+    private void BeginWindowDrag(PhotinoWindow window) =>
+        Try.Run(window.StartDragging).OnFailure(ex => Log.Debug(ex, "Could not start the window drag"));
 
     /// <summary>Starts a native resize from one of the interface's edge grips.</summary>
-    private static void BeginWindowResize(PhotinoWindow window, string direction)
-    {
-        if (OperatingSystem.IsWindows())
-            WindowResize.Begin(window.WindowHandle, direction);
-        else if (OperatingSystem.IsLinux())
-            LinuxWindow.BeginResize(window.Title, direction);
-    }
+    private void BeginWindowResize(PhotinoWindow window, string direction) =>
+        Try.Run(() => window.StartResizing(direction))
+            .OnFailure(ex => Log.Debug(ex, "Could not start the window resize from {Direction}", direction));
 
-    /// <summary>Maximizes or restores through the platform, then tells the interface which it did.</summary>
+    /// <summary>
+    ///     Maximizes or restores, then tells the interface which it did. The state is tracked here as
+    ///     well as read back, because a window manager may answer with a tile or report nothing at all.
+    /// </summary>
     private void ToggleMaximize(PhotinoWindow window)
     {
-        if (OperatingSystem.IsLinux())
-        {
-            NotifyWindowState(LinuxWindow.ToggleMaximize(window.Title));
-            return;
-        }
-
-        var maximized = !window.Maximized;
-        window.SetMaximized(maximized);
-        NotifyWindowState(maximized);
+        _maximized = !_maximized;
+        window.SetMaximized(_maximized);
+        NotifyWindowState(_maximized);
     }
 
     private void NotifyWindowState(bool maximized) =>
@@ -963,3 +974,4 @@ internal partial class WindowManager
     private static bool FitsInStartUrl(string startUrl, string url) =>
         startUrl.Length + Uri.EscapeDataString(url).Length + 5 <= MaxStartUrlLength;
 }
+

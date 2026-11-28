@@ -22,9 +22,9 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
     {
         // Wayland only lets a client draw its own decorations, so ask GTK for exactly that — without
         // any — and the compositor stops adding its own frame.
-        LinuxWindow.UseClientSideFrame(window.Title);
+        LinuxWindow.UseClientSideFrame(window.WindowHandle);
 
-        DrawsWindowCorners = LinuxWindow.EnableTransparency(window.Title);
+        DrawsWindowCorners = LinuxWindow.EnableTransparency(window.WindowHandle);
 
         if (!DrawsWindowCorners)
             Log.Warning("The window cannot be transparent; its corners stay square");
@@ -33,13 +33,13 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
     public void Hide(PhotinoWindow window)
     {
         // Minimising leaves the window in the taskbar; hiding it outright does not.
-        if (!LinuxGtk.Hide(window.Title))
+        if (!LinuxGtk.Hide(window.WindowHandle))
             window.SetMinimized(true);
     }
 
     public void Show(PhotinoWindow window)
     {
-        if (LinuxGtk.Present(window.Title))
+        if (LinuxGtk.Present(window.WindowHandle))
             return;
 
         window.SetMinimized(false);
@@ -107,9 +107,9 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
 
         // Wayland leaves an undecorated window to the compositor's frame, so the popup asks GTK for
         // client-side decorations without a titlebar — the same as the host window.
-        LinuxWindow.UseClientSideFrame(window.Title);
+        LinuxWindow.UseClientSideFrame(window.WindowHandle);
 
-        if (!LinuxGtk.MakeTransparent(window.Title))
+        if (!LinuxGtk.MakeTransparent(window.WindowHandle))
         {
             Log.Warning("The popup could not be made transparent after all");
             return;
@@ -117,7 +117,7 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
 
         // The window being transparent is not enough: WebKit paints its own opaque background behind the
         // page, which is what shows through the rounded corners.
-        if (!LinuxGtk.MakeWebViewTransparent(window.Title))
+        if (!LinuxGtk.MakeWebViewTransparent(window.WindowHandle))
             Log.Warning("The popup window is transparent but the web view still paints a background");
     }
 
@@ -143,15 +143,15 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
     /// </summary>
     public void ConfigureSelectionButtonWindow(PhotinoWindow window)
     {
-        LinuxGtk.SkipTaskbar(window.Title);
+        LinuxGtk.SkipTaskbar(window.WindowHandle);
 
         // The pill is drawn by the interface, so it must not get the compositor's frame either.
-        LinuxWindow.UseClientSideFrame(window.Title);
+        LinuxWindow.UseClientSideFrame(window.WindowHandle);
 
-        if (!LinuxGtk.MakeTransparent(window.Title))
+        if (!LinuxGtk.MakeTransparent(window.WindowHandle))
             return;
 
-        LinuxGtk.MakeWebViewTransparent(window.Title);
+        LinuxGtk.MakeWebViewTransparent(window.WindowHandle);
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
     {
         window.SetSize(size, size);
         window.MoveTo(x, y);
-        LinuxGtk.ShowOnTop(window.Title);
+        LinuxGtk.ShowOnTop(window.WindowHandle);
 
         // Wayland hides the pointer from clients as well, so the compositor is the only one that can
         // put the button next to it. It is asked after the window is shown, since a hidden window has
@@ -176,8 +176,12 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
     ///     Wayland only tells a client about input aimed at its own surfaces, so this stays false there
     ///     and the button simply falls back to its own timeout. X11 does report it.
     /// </summary>
-    /// <summary>GTK lists toplevels while they are hidden, so a lookup succeeds as long as the window lives.</summary>
-    public bool IsAlive(PhotinoWindow window) => LinuxGtk.Exists(window.Title);
+    /// <summary>
+    ///     Whether the window still exists. Photino reports the GTK pointer once the window is built and
+    ///     this app only ever hides the button, so a handle that can still be read is a live window.
+    /// </summary>
+    public bool IsAlive(PhotinoWindow window) =>
+        Try.Run(() => window.WindowHandle != IntPtr.Zero).GetOrElse(_ => false);
 
     public bool PointerButtonPressed() => LinuxGtk.IsPointerButtonPressed();
 

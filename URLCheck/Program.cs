@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using Photino.NET;
 using PhotinoNetUtils;
-using PhotinoNetUtils.Hosting;
-using PhotinoNetUtils.Interop;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
 using PhotinoNetUtils.Platform;
@@ -69,32 +68,16 @@ internal static class Program
                 return;
             }
 
-            // One local server for both builds: the built interface and the app's own scheme in a
-            // release build, the data routes for the dev server in a debug build. The content root is
-            // a folder we own, which keeps the web root out of the executable's directory.
-            using var staticServer = StaticServer.Start(Constants.DataDirectory,
-                map: (app, token) => DataRoutes.Map(app, token),
-                scheme: WindowManager.AppScheme,
+            // One origin for the page, its assets, its calls and its data: the app's own scheme, which
+            // managed code answers request by request. Nothing listens on a port or a socket.
 #if DEBUG
-                // Vite forwards /data to this fixed port, so the page and its data share one origin.
-                useUnixSocket: false,
-                port: 3001,
-                relativeDataUrl: true
-#else
-                // A release build listens on a Unix domain socket: no port exists at all.
-                useUnixSocket: true
-#endif
-            );
-            DataPlaneService.DataUrl = staticServer.DataUrl;
-
-#if !DEBUG
-            // The page is loaded from the app's own scheme: .NET answers every asset, every call and
-            // every data route behind it, so there is no address, port or token in the URL.
-            var appUrl = $"{WindowManager.AppScheme}://app/index.html?v={AppIdentity.BuildToken}";
-#else
-            // A Debug build always talks to the Vite dev server, which is where hot reload lives. The
-            // build token keeps a web view from showing a cached document after a rebuild.
+            // A Debug build loads the interface from the Vite dev server, which is where hot reload
+            // lives. The data routes cannot come from the scheme there — the page would have to fetch a
+            // different origin — so Vite forwards /data to the small listener this starts.
+            DataPlaneService.DataUrl = DebugDataServer.Start();
             var appUrl = $"{Constants.DevServerUrl}/index.html?v={AppIdentity.BuildToken}";
+#else
+            var appUrl = $"{WindowManager.AppScheme}://app/index.html?v={AppIdentity.BuildToken}";
 #endif
 
             Log.Information("Serving React app at {AppUrl}", appUrl);
@@ -129,11 +112,8 @@ internal static class Program
             manager.ShowMainWindowOnStartup = showMainWindow;
             manager.IconPath = iconPath;
 
-#if !DEBUG
-            // One origin for the page, its assets, its calls and its data.
-            manager.Scheme = SchemeServer.Create(Constants.DataDirectory, typeof(Program).Assembly)
-                .ForwardData(staticServer);
-#endif
+            // The page, its assets, its calls and its data all arrive on the app's own scheme.
+            manager.Scheme = AppScheme.Create(Constants.DataDirectory);
 
             using var appInfo = new AppInfoService(new AppInfoOptions(
                 typeof(Program).Assembly,
@@ -159,8 +139,6 @@ internal static class Program
                 Shutdown: manager.Exit,
                 Notify: manager.NotifyMainWindow));
 
-            using var tray = CreateTray(iconPath);
-
             manager.MainWindowCreated += [SuppressMessage("ReSharper", "AccessToDisposedClosure")]() =>
             {
                 // The message loop is about to start, so windows can now be created safely.
@@ -180,7 +158,7 @@ internal static class Program
             // Needs the window manager: a forwarded URL is opened in the inspection popup.
             _ = ForwardService.Instance;
 
-            StartTray(tray);
+            StartTray(iconPath);
 
             using var termination = TerminationSignals.Handle(manager.Exit);
             manager.Run();
@@ -199,6 +177,7 @@ internal static class Program
             if (OperatingSystem.IsLinux())
                 LinuxOverlay.Stop();
 
+            PhotinoTray.Hide();
             Logging.Shutdown();
         }
     }
@@ -246,32 +225,59 @@ internal static class Program
     }
 
     /// <summary>
-    ///     Starts the tray icon and records whether it exists, so closing the window only hides it when
-    ///     there is really something to restore it from.
+    ///     Shows the tray icon on the window's thread and records whether it exists, so closing the
+    ///     window only hides it when there is really something to restore it from.
     /// </summary>
-    private static void StartTray(ITrayIcon tray)
-    {
-        var manager = WindowManager.Instance;
-        TrayIconFactory.StartWhenReady(tray, manager.RunOnMainWindow, started => manager.CloseToTray = started);
-    }
-
-    /// <summary>The platform's tray icon, or a no-op stand-in when there is none.</summary>
-    private static ITrayIcon CreateTray(string? iconPath)
+    /// <remarks>
+    ///     The icon is native, so it is shown on the thread that owns the window: it reports clicks
+    ///     through that window's message queue.
+    /// </remarks>
+    private static void StartTray(string? iconPath)
     {
         var manager = WindowManager.Instance;
 
-        return TrayIconFactory.CreateStandard(
-            Constants.Name,
-            Constants.WindowTitle,
-            iconPath,
-            Localization.Get("tray.open"),
-            Localization.Get("tray.settings"),
-            Localization.Get("tray.exit"),
-            () => manager.ShowMainWindow(),
-            () => manager.ShowMainWindow("settings"),
-            manager.Exit,
-            manager.ReloadWebView,
-            Localization.Get("tray.reload"));
+        manager.RunOnMainWindow(() =>
+        {
+            var shown = PhotinoTray.Show(
+                Constants.WindowTitle,
+                iconPath,
+                [
+                    new PhotinoTrayMenuItem
+                    {
+                        Id = "open",
+                        Label = Localization.Get("tray.open"),
+                        Clicked = () => manager.ShowMainWindow()
+                    },
+                    new PhotinoTrayMenuItem
+                    {
+                        Id = "reload",
+                        Label = Localization.Get("tray.reload"),
+                        Clicked = manager.ReloadWebView
+                    },
+                    new PhotinoTrayMenuItem
+                    {
+                        Id = "settings",
+                        Label = Localization.Get("tray.settings"),
+                        Clicked = () => manager.ShowMainWindow("settings"),
+                        SeparatorBefore = true
+                    },
+                    new PhotinoTrayMenuItem
+                    {
+                        Id = "exit",
+                        Label = Localization.Get("tray.exit"),
+                        Clicked = manager.Exit,
+                        SeparatorBefore = true
+                    }
+                ],
+                () => manager.ShowMainWindow());
+
+            manager.CloseToTray = shown;
+
+            if (shown)
+                Log.Information("Tray icon shown");
+            else
+                Log.Warning("The tray icon could not be created; the window keeps its close button");
+        });
     }
 
     /// <summary>Pulls the http/https/checkurl URLs out of a raw argument list.</summary>
