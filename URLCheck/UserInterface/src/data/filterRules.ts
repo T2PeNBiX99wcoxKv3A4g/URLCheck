@@ -36,12 +36,36 @@ function hostPattern(pattern: string): RegExp {
 export function compileRules(rules: RemoveParamRule[]): CompiledRules {
     const compiled: CompiledRules = {globalLiterals: new Set(), globalRegex: [], scopes: []};
 
+    // Large lists repeat the same host or pattern across many rules; one compiled expression serves
+    // every rule that names it, instead of holding a copy per rule.
+    const expressions = new Map<string, RegExp>();
+    const hosts = new Map<string, RegExp>();
+
+    function expression(source: string): RegExp {
+        let regex = expressions.get(source);
+        if (!regex) {
+            regex = new RegExp(source, "i");
+            expressions.set(source, regex);
+        }
+        return regex;
+    }
+
+    function hostExpression(pattern: string): RegExp {
+        const key = pattern.toLowerCase();
+        let regex = hosts.get(key);
+        if (!regex) {
+            regex = hostPattern(pattern);
+            hosts.set(key, regex);
+        }
+        return regex;
+    }
+
     for (const rule of rules) {
         // A rule with no restriction at all applies to every URL.
         const unrestricted =
             !rule.urlPattern && !rule.include?.length && !rule.exclude?.length && !rule.urlExceptions?.length;
         if (unrestricted) {
-            if (rule.regex) compiled.globalRegex.push(new RegExp(rule.pattern, "i"));
+            if (rule.regex) compiled.globalRegex.push(expression(rule.pattern));
             else compiled.globalLiterals.add(rule.pattern.toLowerCase());
             continue;
         }
@@ -49,12 +73,12 @@ export function compileRules(rules: RemoveParamRule[]): CompiledRules {
         // A rule limited to several hosts becomes one scope per host, sharing the other limits.
         for (const host of rule.include?.length ? rule.include : [null]) {
             compiled.scopes.push({
-                host: host ? hostPattern(host) : null,
-                url: rule.urlPattern ? new RegExp(rule.urlPattern, "i") : null,
-                exclude: rule.exclude?.map(hostPattern) ?? null,
-                urlExceptions: rule.urlExceptions?.map((pattern) => new RegExp(pattern, "i")) ?? null,
+                host: host ? hostExpression(host) : null,
+                url: rule.urlPattern ? expression(rule.urlPattern) : null,
+                exclude: rule.exclude?.map(hostExpression) ?? null,
+                urlExceptions: rule.urlExceptions?.map(expression) ?? null,
                 literals: rule.regex ? new Set() : new Set([rule.pattern.toLowerCase()]),
-                regex: rule.regex ? [new RegExp(rule.pattern, "i")] : [],
+                regex: rule.regex ? [expression(rule.pattern)] : [],
             });
         }
     }
