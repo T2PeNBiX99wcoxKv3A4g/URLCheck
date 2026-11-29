@@ -68,6 +68,19 @@ internal static class Program
                 return;
             }
 
+            // The browser takes the longest to come up, so it is started here: everything below
+            // (settings, filter lists, scripts, the icon) happens while it starts, and the window
+            // then attaches to an environment that is already running. It needs the profile this
+            // build will use, and the schemes that profile answers.
+            WindowManager.PrepareWebViewData();
+
+            if (!PhotinoWindow.Prewarm(new PhotinoPrewarmOptions
+                {
+                    TemporaryFilesPath = WindowManager.WebViewDataPath,
+                    CustomSchemes = [WindowManager.AppScheme]
+                }))
+                Log.Warning("The browser environment could not be warmed; it starts with the window instead");
+
             // One origin for the page, its assets, its calls and its data: the app's own scheme, which
             // managed code answers request by request. Nothing listens on a port or a socket.
 #if DEBUG
