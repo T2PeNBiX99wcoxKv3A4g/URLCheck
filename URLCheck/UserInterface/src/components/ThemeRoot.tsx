@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from "react";
-import {Native, type ThemeMode, useTheme} from "@photino-net-utils/bridge";
+import {type ThemeMode, useTheme} from "@photino-net-utils/bridge";
 import {loadSettings, type SettingsPayload} from "../api/settings";
+import {onPushedEvent} from "../api/events";
 
 /** Any stored value other than an explicit theme falls back to following the system. */
 const asMode = (theme: string | undefined): ThemeMode =>
@@ -22,10 +23,8 @@ export const ThemeRoot: React.FC<{ children: React.ReactNode }> = ({children}) =
             })
             .catch(() => undefined);
 
-        const unsubscribe = Native.on((message) => {
-            if (message.type === "settings.changed")
-                setMode(asMode((message.data as SettingsPayload | undefined)?.settings.theme));
-        });
+        const unsubscribe = onPushedEvent<SettingsPayload>("settings.changed", (payload) =>
+            setMode(asMode(payload.settings.theme)));
 
         return () => {
             cancelled = true;

@@ -37,6 +37,8 @@ namespace URLCheck.Messaging;
 [JsonSerializable(typeof(InspectRequest))]
 [JsonSerializable(typeof(LocaleRequest))]
 [JsonSerializable(typeof(OkPayload))]
+[JsonSerializable(typeof(EventPullRequest))]
+[JsonSerializable(typeof(AppEventPayload))]
 [JsonSerializable(typeof(AutoRedirectRequest))]
 [JsonSerializable(typeof(OpenUrlRequest))]
 [JsonSerializable(typeof(ClipboardTextPayload))]

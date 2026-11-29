@@ -211,15 +211,25 @@ export const ScriptsPage: React.FC = () => {
         void checkUpdates(true);
         void scriptLogs().then(setLogs).catch(() => setLogs([]));
 
-        return Native.on((message) => {
+        let timer: number | undefined;
+
+        const unsubscribe = Native.on((message) => {
             if (message.type === "scripts.log") {
-                const entry = message.data as ScriptLogEntry | undefined;
-                if (entry) setLogs((current) => [...current.slice(-199), entry]);
+                // The ping only says the log grew; the list itself is read back in one request.
+                window.clearTimeout(timer);
+                timer = window.setTimeout(() => {
+                    void scriptLogs().then(setLogs).catch(() => undefined);
+                }, 120);
                 return;
             }
 
             if (message.type === "scripts.changed") void refresh();
         });
+
+        return () => {
+            window.clearTimeout(timer);
+            unsubscribe();
+        };
     }, []);
 
     useEffect(() => {

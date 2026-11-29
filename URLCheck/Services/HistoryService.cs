@@ -126,8 +126,8 @@ internal partial class HistoryService
         }
     }
 
-    /// <summary>Tells the open history view that the list changed.</summary>
-    private static void NotifyChanged() => WindowManager.Instance.NotifyMainWindow("history.changed", null);
+    /// <summary>Tells the open history view that the list changed; it re-reads the list itself.</summary>
+    private static void NotifyChanged() => WindowManager.Instance.NotifyMainWindowPing("history.changed");
 
     private SqliteConnection Open()
     {

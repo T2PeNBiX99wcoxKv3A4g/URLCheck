@@ -56,6 +56,7 @@ import {
     startDiscovery,
     stopDiscovery,
 } from "../api/forward";
+import {onPushedEvent} from "../api/events";
 import {
     addFilterList,
     type FilterListEntry,
@@ -1261,38 +1262,37 @@ export const SettingsPage: React.FC = () => {
         getDevicePresence().then(setOnlineDevices).catch(() => undefined);
     }, []);
 
-    /* Pairing and discovery all report through events, so the page never has to poll. */
+    /* Pairing and discovery report through pings, so the page reads each body back from the host. */
     useEffect(() => {
-        return Native.on((message) => {
-            const event = message as { type?: string; data?: unknown };
+        const offDiscovered = onPushedEvent<{ devices?: DeviceEntry[] }>("forward.discovered", (data) =>
+            setDiscovered(data.devices ?? []));
 
-            if (event.type === "forward.discovered") {
-                setDiscovered(((event.data as { devices?: DeviceEntry[] })?.devices ?? []));
-                return;
+        const offPairState = onPushedEvent<PairStateEvent>("forward.pairState", (state) => {
+            if (state.state === "code") {
+                setPairing({name: state.device?.name || state.device?.host || "", code: state.code, error: null});
+            } else if (state.state === "accepted") {
+                setPairing({name: state.device?.name ?? "", code: null, error: null});
+                setTimeout(() => setPairing(null), 1500);
+            } else {
+                setPairing((previous) => ({
+                    name: previous?.name ?? "",
+                    code: null,
+                    error: state.error ?? "error.forward_failed"
+                }));
             }
-
-            if (event.type === "forward.pairState") {
-                const state = event.data as PairStateEvent;
-                if (state.state === "code") {
-                    setPairing({name: state.device?.name || state.device?.host || "", code: state.code, error: null});
-                } else if (state.state === "accepted") {
-                    setPairing({name: state.device?.name ?? "", code: null, error: null});
-                    setTimeout(() => setPairing(null), 1500);
-                } else {
-                    setPairing((previous) => ({
-                        name: previous?.name ?? "",
-                        code: null,
-                        error: state.error ?? "error.forward_failed"
-                    }));
-                }
-                return;
-            }
-
-            if (event.type === "forward.pairRequest") setIncoming(event.data as PairRequestEvent);
-
-            if (event.type === "forward.presence")
-                setOnlineDevices(new Set((event.data as DevicePresence)?.online ?? []));
         });
+
+        const offPairRequest = onPushedEvent<PairRequestEvent>("forward.pairRequest", setIncoming);
+
+        const offPresence = onPushedEvent<DevicePresence>("forward.presence", (data) =>
+            setOnlineDevices(new Set(data.online ?? [])));
+
+        return () => {
+            offDiscovered();
+            offPairState();
+            offPairRequest();
+            offPresence();
+        };
     }, []);
 
     useEffect(() => {
@@ -1424,16 +1424,12 @@ export const SettingsPage: React.FC = () => {
         };
     }, []);
 
-    // C# pushes `settings.changed` after any save/reset. Listening keeps the view in sync when the
-    // change originates outside this component (e.g. a future "settings" command or a second window).
-    useEffect(() => {
-        return Native.on((message) => {
-            const event = message as { type?: string; data?: SettingsPayload };
-            if (event.type === "settings.changed" && event.data) {
-                applyPayload(event.data);
-            }
-        });
-    }, []);
+    // A save anywhere pings every window; the view reads the stored settings back instead of
+    // trusting a copy that travelled with the event.
+    useEffect(
+        () => onPushedEvent<SettingsPayload>("settings.changed", (payload) => applyPayload(payload)),
+        []
+    );
 
     const update = (patch: Partial<AppSettings>) => {
         setSettings((prev) => ({...prev, ...patch}));

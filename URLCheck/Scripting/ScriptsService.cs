@@ -33,10 +33,9 @@ internal partial class ScriptsService
         // Registers the scripts.checkUpdates / scripts.update handlers.
         _ = ScriptUpdates.Instance;
 
-        // Every line a script writes is pushed to the interface as it happens, so the page does not
-        // have to poll for it.
-        ScriptEngine.Instance.Logged += entry => WindowManager.Instance.BroadcastEventIfReady("scripts.log",
-            new ScriptLogPayload(entry.Time.ToString("HH:mm:ss"), entry.Level, entry.Script, entry.Message));
+        // Every line a script writes is pushed as a ping, so the page reads the log back itself
+        // instead of receiving a copy of every entry.
+        ScriptEngine.Instance.Logged += _ => WindowManager.Instance.BroadcastEventIfReady("scripts.log");
 
         WatchScriptsFolder();
     }
@@ -87,7 +86,7 @@ internal partial class ScriptsService
             {
                 await Task.Delay(250);
                 await ScriptEngine.Instance.ReloadIfChangedAsync();
-                WindowManager.Instance.BroadcastEventIfReady("scripts.changed", new OkPayload());
+                WindowManager.Instance.BroadcastEventIfReady("scripts.changed");
             }
             finally
             {

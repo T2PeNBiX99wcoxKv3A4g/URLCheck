@@ -1,7 +1,8 @@
 import React, {useEffect, useMemo, useReducer, useRef, useState} from "react";
 import styled, {keyframes} from "styled-components";
 import {BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
-import {loadSettings} from "../api/settings";
+import {loadSettings, type SettingsPayload} from "../api/settings";
+import {onPushedEvent} from "../api/events";
 import {openWithBrowser} from "../api/browsers";
 import {type DevicePresence, forwardUrl, getDevicePresence} from "../api/forward";
 import {checkStatus, type StatusResult} from "../api/inspect";
@@ -884,13 +885,12 @@ export const PopupPage: React.FC = () => {
     }, []);
 
     /* the device list can change while the popup is open, since the settings live in another window */
-    useEffect(() => {
-        return Native.on((message) => {
-            const event = message as { type?: string; data?: { settings?: { devices?: DeviceEntry[] } } };
-            if (event.type === "settings.changed" && event.data?.settings)
-                setDevices(event.data.settings.devices ?? []);
-        });
-    }, []);
+    useEffect(
+        () =>
+            onPushedEvent<SettingsPayload>("settings.changed", (payload) =>
+                setDevices(payload.settings.devices ?? [])),
+        []
+    );
 
     /* Only devices that answer are offered; the list is rechecked while the popup is open. */
     useEffect(() => {
@@ -902,11 +902,8 @@ export const PopupPage: React.FC = () => {
             })
             .catch(() => undefined);
 
-        const unsubscribe = Native.on((message) => {
-            const event = message as { type?: string; data?: DevicePresence };
-            if (event.type === "forward.presence")
-                setOnlineDevices(new Set(event.data?.online ?? []));
-        });
+        const unsubscribe = onPushedEvent<DevicePresence>("forward.presence", (data) =>
+            setOnlineDevices(new Set(data.online ?? [])));
 
         return () => {
             cancelled = true;

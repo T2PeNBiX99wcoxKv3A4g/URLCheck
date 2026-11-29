@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Text.Json;
 using JetBrains.Annotations;
 using Photino.NET;
 using PhotinoNetUtils.Messaging;
@@ -78,6 +79,15 @@ internal partial class WindowManager
 
     /// <summary>The newest event of each type, held until the page reports in again.</summary>
     private readonly Dictionary<string, string> _pending = new();
+
+    /// <summary>The same, for events that go out as a ping; their bodies are in <see cref="_latest" />.</summary>
+    private readonly Dictionary<string, string> _pendingPings = new();
+
+    /// <summary>
+    ///     The newest event of each type as it was pushed, so a page that only received a ping can
+    ///     read the body back through <c>app.pull</c>.
+    /// </summary>
+    private readonly Dictionary<string, string> _latest = new();
 
     private readonly IClipboardWatcher _clipboard = PlatformServices.Clipboard;
     private readonly HistoryService _history = HistoryService.Instance;
@@ -311,6 +321,9 @@ internal partial class WindowManager
 
                 return null;
             }
+
+            case "app.pull":
+                return Pull(context);
 
             default:
                 return null;
@@ -866,6 +879,10 @@ internal partial class WindowManager
     public void BroadcastEvent(string type, object? data) => BroadcastEventIfReady(type, data);
 
     /// <summary>Sends an event to the host window only; views that live there are the only listeners.</summary>
+    /// <remarks>
+    ///     This keeps the body: the shared bridge and the update service read it straight from the
+    ///     message (window state, update progress), so those events cannot become a ping.
+    /// </remarks>
     public void NotifyMainWindow(string type, object? data)
     {
         // Sending to a web view that is still loading aborts the process, so the newest event of each
@@ -886,21 +903,91 @@ internal partial class WindowManager
     }
 
     /// <summary>
-    ///     Pushes an event to every window that has reported in. A web view that is still loading
-    ///     aborts the process when it is sent to, so the host window holds it until it reports in.
+    ///     Pushes a change as a bare ping: the page receives the event type and reads the newest body
+    ///     back with <c>app.pull</c>, so the same data is never sent twice.
     /// </summary>
-    public void BroadcastEventIfReady(string type, object? data)
+    public void NotifyMainWindowPing(string type, object? data = null)
     {
-        var json = NativeBridge.SerializeEvent(type, data);
+        var message = Try.Run(() => NativeBridge.SerializeEvent(type, data)).GetOrNull();
+        if (message is null)
+            return;
 
-        if (_mainWindowReady)
-            TrySend(_mainWindow, json);
-        else
-            lock (_gate)
-                _pending[type] = json;
+        bool ready;
+
+        lock (_gate)
+        {
+            _latest[type] = message;
+            ready = _mainWindowReady;
+
+            if (!ready)
+                _pendingPings[type] = message;
+        }
+
+        if (ready)
+            TrySend(_mainWindow, Push(type, message));
+    }
+
+    /// <summary>
+    ///     Pushes a change to every window that has reported in. Like <see cref="NotifyMainWindowPing" />,
+    ///     a release build only sends the type; a debug build, whose page is served by Vite, still gets
+    ///     the body with it.
+    /// </summary>
+    public void BroadcastEventIfReady(string type, object? data = null)
+    {
+        var message = Try.Run(() => NativeBridge.SerializeEvent(type, data)).GetOrNull();
+        if (message is null)
+            return;
+
+        bool ready;
+
+        lock (_gate)
+        {
+            _latest[type] = message;
+            ready = _mainWindowReady;
+
+            if (!ready)
+                _pendingPings[type] = message;
+        }
+
+        if (ready)
+            TrySend(_mainWindow, Push(type, message));
 
         if (_popupReady)
-            TrySend(_popupWindow, json);
+            TrySend(_popupWindow, Push(type, message));
+    }
+
+    /// <summary>
+    ///     What the web view receives for a pushed event: the whole event in a debug build, which has
+    ///     no scheme of its own to read the body from, and a bare ping in release, where the page asks
+    ///     for the body instead.
+    /// </summary>
+    private static string Push(string type, string message) =>
+#if DEBUG
+        message;
+#else
+        NativeBridge.SerializeEvent(type);
+#endif
+
+    /// <summary>
+    ///     Answers a ping with the newest body pushed for that type. A release build sends only the
+    ///     type, so this is how the page learns what changed.
+    /// </summary>
+    private NativeResponse? Pull(NativeContext context)
+    {
+        if (context.Payload<EventPullRequest>()?.Type is not { Length: > 0 } type)
+            return context.Fail("app.pull.result", "error.unknown");
+
+        string? message;
+
+        lock (_gate)
+            _latest.TryGetValue(type, out message);
+
+        var payload = message is null
+            ? null
+            : Try.Run(() => JsonSerializer.Deserialize(message, AppJsonContext.Default.NativeEvent))
+                .GetOrNull()?.Data;
+
+        return context.Reply("app.pull.result", new AppEventPayload(type, payload));
     }
 
     public void Exit()
@@ -976,19 +1063,25 @@ internal partial class WindowManager
             TrySend(_mainWindow, message);
     }
 
-    /// <summary>Sends the newest event of each type that waited while the page was not listening.</summary>
+    /// <summary>Sends what waited while the page was not listening.</summary>
     private void FlushPending()
     {
         KeyValuePair<string, string>[] pending;
+        KeyValuePair<string, string>[] pings;
 
         lock (_gate)
         {
             pending = [.. _pending];
             _pending.Clear();
+            pings = [.. _pendingPings];
+            _pendingPings.Clear();
         }
 
         foreach (var (_, message) in pending)
             TrySend(_mainWindow, message);
+
+        foreach (var (type, message) in pings)
+            TrySend(_mainWindow, Push(type, message));
     }
 
     /// <summary>Hands over a URL that was too long to travel in the popup's start URL.</summary>

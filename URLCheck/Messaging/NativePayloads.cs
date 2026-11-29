@@ -1,3 +1,4 @@
+using System.Text.Json;
 using URLCheck.Filters;
 using URLCheck.Models;
 
@@ -8,6 +9,15 @@ namespace URLCheck.Messaging;
 
 /// <summary>Body for a bare <c>{ "ok": true }</c> acknowledgement.</summary>
 internal sealed record OkPayload(bool Ok = true);
+
+/// <summary>Body for <c>app.pull</c>: the pushed event whose newest body the page wants.</summary>
+internal sealed record EventPullRequest(string Type);
+
+/// <summary>
+///     Body for <c>app.pull.result</c>: the stored body of the newest event of that type. A release
+///     build pushes the event type alone, so the page reads what changed back through this.
+/// </summary>
+internal sealed record AppEventPayload(string Type, JsonElement? Data);
 
 /// <summary>Body for <c>browsers.openDefault</c>: the URL the system's handler should open.</summary>
 internal sealed record OpenUrlRequest(string Url);
