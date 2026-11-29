@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.22.2](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.22.1..v1.22.2) - 2026-11-29
+
+### 🚜 Refactor
+
+- Push bare pings and let the page pull the event body - ([5e409ad](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/5e409ad5ed5e1d906c74f86619d22dd3ebab6dd7))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([26bc441](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/26bc4412902915441d5f4ec97cba916f6b1ad7a4))
+
+
 ## [1.22.1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.22.0..v1.22.1) - 2026-11-29
 
 ### ⚡ Performance
