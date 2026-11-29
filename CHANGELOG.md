@@ -1,5 +1,55 @@
 # Changelog
 
+## [1.22.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.21.2..v1.22.0) - 2026-11-29
+
+### ⛰️  Features
+
+- Serve the interface from urlcheck:// - ([ddfe243](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/ddfe24369ee0aaf889057ee8b5bf2ac87d31ab82))
+
+### 🐛 Bug Fixes
+
+- *(linux)* Resize the popup again until it takes - ([56a41f6](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/56a41f66bfcdbde7916197a737443ea914b1f9e0))
+- Answer a missing asset with a 404 and guard every push - ([82e7749](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/82e774986a852527a22bb891cedf8475312bad29))
+
+### 🚜 Refactor
+
+- Prepare the web view folder through the shared helper - ([8f0cc72](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/8f0cc726673fe702ef5f0ac661bfc3f3de82add0))
+- Name the window that sent a message itself - ([2d75ae9](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/2d75ae901a2b4990cf4d0fa6569ec0ae70c0fe5d))
+- Answer the whole interface on the app's scheme - ([fff44ad](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/fff44ad53bb42a6f94c6d0376fcf6c3021dde427))
+
+### ⚡ Performance
+
+- *(ui)* Share compiled matchers between filter rules - ([1f04ad1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/1f04ad129175597e58914c2e83138ecd21169f4f))
+- Drop the hidden page through the shared suspension - ([2a834de](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/2a834de158ecd6ec717ae2569c45762fc233f756))
+- Reuse compiled patterns and cache the filter rule block - ([e09ca8f](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/e09ca8fa9748a86bb1993acacdba93c137c8e21b))
+- Compress the single file again now that trimming halved it - ([5e7c51c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/5e7c51cc4ca5dea6d05b0d8670fe85e04a19a8fa))
+- Warm the browser before the window and trim everything - ([eb5f216](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/eb5f216975d9d61a55d6026c3dca38a6cd557cb6))
+- Ship the bundle uncompressed so the compiled code can be mapped - ([b168750](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/b1687505c1f7892d68752f3007f02d1f4d9b986b))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(libs)* Update Photino and the shared library to 0.51.0 - ([a931adf](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/a931adfa2db86314daa8fd37e3802b2b736141ec))
+- *(libs)* Update the shared library and bridge to 0.50.1 - ([42d796b](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/42d796b0647830154e81af7c2abffd91c281b683))
+- *(libs)* Take the shared library's Hyprland socket discovery - ([fb146d9](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/fb146d993e90d79567f74579b145f0f925223dbf))
+- *(libs)* Update the shared library and bridge to 0.49.0 - ([d77581a](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/d77581ada382d789125e47ea6ba7257c82037e52))
+- *(libs)* Update the shared library and bridge to 0.48.0 - ([bf9467f](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/bf9467fa330cdcc56bd96b78a83094b1f6d026e7))
+- *(libs)* Update the shared library and bridge to 0.47.0 - ([a8f14d0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/a8f14d0a7a5306c44f67d7f668fdf78fb5aed686))
+- Update Photino.Native to the scheme header fix - ([90fa78b](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/90fa78b4351e95dce5115607ee730e0b3eae765a))
+- Update PhotinoNETUtils to 0.50.0 - ([1802fe6](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/1802fe658e613cc11f0dcd3f58fd7f61ee17bdc6))
+- Update Photino binaries to the profile and prewarm build - ([4186f1e](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/4186f1efcb3c40132d47e92c2d2ab65138439d87))
+- Update the Photino and shared libraries - ([a8e0532](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/a8e0532f3b4180818c9cc2bd6ea928667ecc6700))
+- Update the Photino native library - ([97a12a0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/97a12a016ab0f3d4eb414129d31f4c140d2964f0))
+- Update Photino native and managed libraries - ([3261f1a](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/3261f1a84494b0659a0d6fc4e343eb02ef019091))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([7068498](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/7068498fc94bc409383b01bc46b6ba9640d5f2c5))
+
+### Build
+
+- Bundle the Photino native library into the single file - ([06dc1fe](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/06dc1fe93cddda92664cb32f2a8bbede089ffd6a))
+
+
 ## [1.21.2](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.21.1..v1.21.2) - 2026-11-28
 
 ### 🚜 Refactor
