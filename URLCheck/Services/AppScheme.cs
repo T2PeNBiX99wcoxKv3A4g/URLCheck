@@ -1,9 +1,9 @@
 using System.Reflection;
-using Serilog;
 using System.Text;
 using Microsoft.Extensions.FileProviders;
 using Photino.NET;
 using PhotinoNetUtils.Messaging;
+using Serilog;
 
 namespace URLCheck.Services;
 
@@ -199,7 +199,14 @@ internal sealed class AppScheme
 
         if (!file.Exists || file.IsDirectory)
         {
-            // A route the interface owns is answered by the app, not by a 404.
+            // The interface owns extension-less routes: they all load the page. A missing asset is a
+            // real 404, because answering it with the page hides the mistake.
+            if (Path.HasExtension(relative))
+            {
+                Log.Warning("Scheme file {Relative} not found", relative);
+                return Error(404, "Not Found");
+            }
+
             relative = "index.html";
             file = _files.GetFileInfo(relative);
 
@@ -218,14 +225,19 @@ internal sealed class AppScheme
             : "no-cache";
 
         var headers = $"Content-Type: {contentType}\r\nCache-Control: {cache}\r\nContent-Length: {file.Length}";
-        var body = method.Equals("HEAD", StringComparison.OrdinalIgnoreCase) ? null : file.CreateReadStream();
 
-        // A file on disk is streamed by the native layer; one that only exists inside the assembly has
-        // to be read here.
+        // A file on disk is streamed by the native layer, which is the only way it can skip this
+        // process's heap; opening a stream here as well would read the whole file for nothing. A file
+        // that only exists inside the assembly has to be read here, and a HEAD answer carries no body.
+        var physical = file.PhysicalPath is { Length: > 0 } onDisk ? onDisk : null;
+        var body = physical is null && !method.Equals("HEAD", StringComparison.OrdinalIgnoreCase)
+            ? file.CreateReadStream()
+            : null;
+
         return new PhotinoResourceResponse
         {
             Headers = headers,
-            FilePath = file.PhysicalPath is { Length: > 0 } physical ? physical : null,
+            FilePath = physical,
             Body = body
         };
     }

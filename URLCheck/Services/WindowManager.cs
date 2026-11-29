@@ -35,11 +35,12 @@ internal partial class WindowManager
     private const int MaxUrlLength = 2048;
 
     /// <summary>
-    ///     Photino.Native copies a window's start URL into a fixed 2048-byte buffer with a plain
-    ///     <c>strcpy</c>, so a longer one aborts the process (first seen on Linux). Anything that would
-    ///     not fit is sent to the page once it reports ready instead; this leaves room for the prefix.
+    ///     How much URL is still put in a window's start URL. The older native layer copied that URL
+    ///     into a fixed 2048-byte buffer, and a longer one aborted the process; the current one has no
+    ///     such limit, so this only keeps the address within what the page and the browser handle
+    ///     comfortably. Anything longer travels as an event once the page is listening.
     /// </summary>
-    private const int MaxStartUrlLength = 1800;
+    private const int MaxStartUrlLength = 6000;
 
     /// <summary>
     ///     How many listed hosts a link may be followed through. Every hop has to be on the auto-redirect
@@ -848,14 +849,13 @@ internal partial class WindowManager
             Try.Run(target.Close).OnFailure(ex => Log.Warning(ex, "Failed to close window")));
     }
 
-    /// <summary>Pushes an event to every open window.</summary>
+    /// <summary>Pushes an event to every window that has reported in.</summary>
+    /// <remarks>
+    ///     A web view that is still loading aborts the process when it is sent to, and a page that
+    ///     has not reported in loads its own state when it mounts, so nothing is lost by waiting.
+    /// </remarks>
     [PublicAPI]
-    public void BroadcastEvent(string type, object? data)
-    {
-        var json = NativeBridge.SerializeEvent(type, data);
-        TrySend(_mainWindow, json);
-        TrySend(_popupWindow, json);
-    }
+    public void BroadcastEvent(string type, object? data) => BroadcastEventIfReady(type, data);
 
     /// <summary>Sends an event to the host window only; views that live there are the only listeners.</summary>
     public void NotifyMainWindow(string type, object? data)

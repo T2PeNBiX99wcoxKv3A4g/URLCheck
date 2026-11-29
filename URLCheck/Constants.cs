@@ -23,8 +23,9 @@ public static class Constants
     public const string PopupTitle = "Popup";
 
     /// <summary>
-    ///     Title of the tiny window that hosts the floating button. The GTK platform looks windows up by
-    ///     title, so it has to be unique and stable.
+    ///     Title of the tiny window that hosts the floating button. It is what a window manager lists,
+    ///     and what the compositor-side helpers (Hyprland, the X11 overlay) match on, so it has to be
+    ///     unique and stable.
     /// </summary>
     public const string SelectionButtonTitle = "SelectionButton";
 
