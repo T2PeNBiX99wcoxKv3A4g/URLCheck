@@ -144,8 +144,9 @@
     </ItemGroup>
 
 
-    <!-- The native library comes from Libs beside the project; it has to sit next to the executable
-         in a build and in a publish, for Windows and for Linux. -->
+    <!-- The native library comes from Libs beside the project. A build needs it next to the executable,
+         while a publish that bundles everything needs it as a native publish item: the bundler only
+         takes those into the single file, and the installer then ships one executable. -->
     <ItemGroup>
         <PhotinoNativeLibrary Include="Libs\Photino.Native.dll"
                               Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows')))"/>
@@ -157,7 +158,23 @@
         <Copy SourceFiles="@(PhotinoNativeLibrary)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true"/>
     </Target>
 
-    <Target Name="CopyPhotinoNativeOnPublish" AfterTargets="Publish" Condition="'@(PhotinoNativeLibrary)' != ''">
+    <!-- Marked native so the single-file bundler takes it, and extracted beside the app at startup. -->
+    <Target Name="AddPhotinoNativeToPublish"
+            BeforeTargets="_ComputeFilesToBundle"
+            Condition="'@(PhotinoNativeLibrary)' != '' and '$(PublishSingleFile)' == 'true'">
+        <ItemGroup>
+            <ResolvedFileToPublish Include="@(PhotinoNativeLibrary)"
+                                   RelativePath="%(Filename)%(Extension)"
+                                   AssetType="native"
+                                   CopyToPublishDirectory="PreserveNewest"
+                                   ExcludeFromSingleFile="false"/>
+        </ItemGroup>
+    </Target>
+
+    <!-- A publish that is not bundled still needs the file beside the executable. -->
+    <Target Name="CopyPhotinoNativeOnPublish"
+            AfterTargets="Publish"
+            Condition="'@(PhotinoNativeLibrary)' != '' and '$(PublishSingleFile)' != 'true'">
         <Copy SourceFiles="@(PhotinoNativeLibrary)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true"/>
     </Target>
 </Project>
