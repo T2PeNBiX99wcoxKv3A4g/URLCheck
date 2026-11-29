@@ -163,11 +163,6 @@ internal partial class WindowManager
     public event Action? MainWindowCreated;
 
     /// <summary>Handles the <c>popup.*</c> and <c>window.*</c> messages.</summary>
-    /// <remarks>
-    ///     The window a message belongs to is the one this class created, not the one the call
-    ///     reports: the scheme transport answers every window's request through one handler, so the
-    ///     sender is whichever window registered it first.
-    /// </remarks>
     private async Task<NativeResponse?> HandleMessageAsync(NativeContext context)
     {
         switch (context.Request.Type)
@@ -202,7 +197,7 @@ internal partial class WindowManager
             }
 
             case "popup.close":
-                CloseWindow(_popupWindow ?? context.Window);
+                CloseWindow(context.Window ?? _popupWindow);
                 return null;
 
             case "share.url":
@@ -215,7 +210,7 @@ internal partial class WindowManager
                 if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 10240))
                     return context.Fail("share.url.result", "error.unsupported");
 
-                if ((_popupWindow ?? _mainWindow) is not { } shareWindow)
+                if ((context.Window ?? _popupWindow ?? _mainWindow) is not { } shareWindow)
                     return context.Fail("share.url.result", "error.unsupported");
 
                 try
@@ -252,12 +247,12 @@ internal partial class WindowManager
 
             case "popup.ready":
                 _popupReady = true;
-                FlushPendingPopupUrl(_popupWindow ?? context.Window);
+                FlushPendingPopupUrl(context.Window);
                 return null;
 
             case "selection.ready":
                 _selectionReady = true;
-                FlushPendingSelectionUrl(_buttonWindow ?? context.Window);
+                FlushPendingSelectionUrl(context.Window);
                 return null;
 
             case "clipboard.read":
@@ -267,31 +262,31 @@ internal partial class WindowManager
             {
                 var height = context.Payload<PopupResizeRequest>()?.Height ?? 0;
                 if (height > 0)
-                    Invoke(_popupWindow ?? context.Window, window => _platform.Resize(window, window.Width, height));
+                    Invoke(context.Window ?? _popupWindow, window => _platform.Resize(window, window.Width, height));
 
                 return null;
             }
 
             case "window.minimize":
-                Invoke(_mainWindow, window => window.SetMinimized(true));
+                Invoke(context.Window ?? _mainWindow, window => window.SetMinimized(true));
                 return null;
 
             case "window.toggleMaximize":
-                Invoke(_mainWindow, ToggleMaximize);
+                Invoke(context.Window ?? _mainWindow, ToggleMaximize);
                 return null;
 
             case "window.close":
-                CloseWindow(_mainWindow);
+                CloseWindow(context.Window ?? _mainWindow);
                 return null;
 
             case "window.drag":
-                Invoke(_mainWindow, BeginWindowDrag);
+                Invoke(context.Window ?? _mainWindow, BeginWindowDrag);
                 return null;
 
             case "window.resize":
             {
                 var direction = context.Payload<WindowResizeRequest>()?.Direction ?? "";
-                Invoke(_mainWindow, window => BeginWindowResize(window, direction));
+                Invoke(context.Window ?? _mainWindow, window => BeginWindowResize(window, direction));
 
                 return null;
             }
