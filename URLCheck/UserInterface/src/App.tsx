@@ -53,6 +53,14 @@ export default function App() {
     useEffect(() => {
         return Native.on((message) => {
             const event = message as { type?: string; data?: { tab?: TabType } };
+
+            if (event.type === "app.resume") {
+                // The host waits for this before it pushes events again: a frozen page (Windows) is
+                // answering, a dropped one (Linux) has just loaded.
+                window.setTimeout(() => Native.send({type: "app.ready"}), 200);
+                return;
+            }
+
             if (event.type === "app.navigate" && event.data?.tab) {
                 setCurrentTab(event.data.tab);
             }

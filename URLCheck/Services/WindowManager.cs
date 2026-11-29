@@ -67,6 +67,18 @@ internal partial class WindowManager
     /// <summary>How long after showing the button its position is re-asserted, once everything settled.</summary>
     private static readonly TimeSpan PositionNudgeDelay = TimeSpan.FromMilliseconds(400);
 
+    /// <summary>
+    ///     How long the window may stay hidden before its page is dropped. Long on purpose: a window
+    ///     that comes back within it is exactly as fast as before, and only an app that sits in the
+    ///     tray all day pays the one page load it costs on the way back.
+    /// </summary>
+    private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(5);
+
+    private readonly Lock _gate = new();
+
+    /// <summary>The newest event of each type, held until the page reports in again.</summary>
+    private readonly Dictionary<string, string> _pending = new();
+
     private readonly IClipboardWatcher _clipboard = PlatformServices.Clipboard;
     private readonly HistoryService _history = HistoryService.Instance;
     private readonly IWindowPlatform _platform = PlatformServices.Window;
@@ -109,6 +121,12 @@ internal partial class WindowManager
 
     /// <summary>Whether the button's page is listening for <c>selection.show</c> yet.</summary>
     private bool _selectionReady;
+
+    /// <summary>
+    ///     Drops the host window's page while it stays hidden, and brings it back before the window
+    ///     appears; null until the window exists.
+    /// </summary>
+    private PageSuspension? _pageSuspension;
 
     private WebViewRecovery? _webViewRecovery;
 
@@ -237,6 +255,7 @@ internal partial class WindowManager
 
             case "app.ready":
                 _mainWindowReady = true;
+                FlushPending();
 
                 if (_pendingTab is { } pending)
                 {
@@ -341,6 +360,13 @@ internal partial class WindowManager
         _webViewRecovery = WebViewRecovery.Attach(window, AppUrl);
         window.Load(AppUrl);
         _mainWindow = window;
+
+        // A hidden window's page is most of what the app holds in memory, so it is dropped once the
+        // window stayed out of sight long enough. The service also brings it back before the window
+        // appears, and tells us to hold pushes until the interface reports in again.
+        _pageSuspension = new PageSuspension(window, SuspendDelay);
+        _pageSuspension.Suspended += () => _mainWindowReady = false;
+        _pageSuspension.Resumed += AskInterfaceToReportIn;
 
         window.RegisterWindowCreatedHandler((_, _) =>
         {
@@ -610,6 +636,7 @@ internal partial class WindowManager
     {
         Log.Information("Hiding the main window");
         Invoke(_mainWindow, _platform.Hide);
+        _pageSuspension?.Hidden();
 
         // A window nobody can see is the best moment to hand the heap back. The web view has its own
         // process, so this only trims what the host itself hoards.
@@ -623,7 +650,12 @@ internal partial class WindowManager
         // A link or tray action that asks for the window wins over a hidden start.
         _hideWhenRendered = false;
 
-        Invoke(_mainWindow, _platform.Show);
+        Invoke(_mainWindow, window =>
+        {
+            // The page starts loading before the window appears, so it is already there when it does.
+            _pageSuspension?.Shown();
+            _platform.Show(window);
+        });
 
         if (tab is { Length: > 0 })
             Navigate(tab);
@@ -836,23 +868,37 @@ internal partial class WindowManager
     /// <summary>Sends an event to the host window only; views that live there are the only listeners.</summary>
     public void NotifyMainWindow(string type, object? data)
     {
-        // Sending to a web view that is still loading aborts the process; the page loads the current
-        // data itself when it mounts, so nothing is lost by waiting.
-        if (!_mainWindowReady)
+        // Sending to a web view that is still loading aborts the process, so the newest event of each
+        // type waits until the page reports in again; a page that mounts loads its own state anyway.
+        var message = Try.Run(() => NativeBridge.SerializeEvent(type, data)).GetOrNull();
+        if (message is null)
             return;
 
-        TrySend(_mainWindow, NativeBridge.SerializeEvent(type, data));
+        if (!_mainWindowReady)
+        {
+            lock (_gate)
+                _pending[type] = message;
+
+            return;
+        }
+
+        TrySend(_mainWindow, message);
     }
 
     /// <summary>
     ///     Pushes an event to every window that has reported in. A web view that is still loading
-    ///     aborts the process when it is sent to, and it loads its own state when it mounts anyway.
+    ///     aborts the process when it is sent to, so the host window holds it until it reports in.
     /// </summary>
     public void BroadcastEventIfReady(string type, object? data)
     {
         var json = NativeBridge.SerializeEvent(type, data);
+
         if (_mainWindowReady)
             TrySend(_mainWindow, json);
+        else
+            lock (_gate)
+                _pending[type] = json;
+
         if (_popupReady)
             TrySend(_popupWindow, json);
     }
@@ -860,6 +906,7 @@ internal partial class WindowManager
     public void Exit()
     {
         _allowClose = true;
+        _pageSuspension?.Dispose();
         _webViewRecovery?.Dispose();
         _clipboard.Stop();
         CloseWindow(_mainWindow);
@@ -917,6 +964,32 @@ internal partial class WindowManager
 
     private void TrySend(PhotinoWindow? window, string json) =>
         Try.Run(() => window?.SendWebMessage(json)).OnFailure(ex => Log.Warning(ex, "Failed to send event"));
+
+    /// <summary>
+    ///     Asks a resumed interface to report in. A frozen page (Windows) answers at once; a dropped
+    ///     one (Linux) reports when it has loaded again, and nothing is pushed until then.
+    /// </summary>
+    private void AskInterfaceToReportIn()
+    {
+        var message = Try.Run(() => NativeBridge.SerializeEvent("app.resume")).GetOrNull();
+        if (message is not null)
+            TrySend(_mainWindow, message);
+    }
+
+    /// <summary>Sends the newest event of each type that waited while the page was not listening.</summary>
+    private void FlushPending()
+    {
+        KeyValuePair<string, string>[] pending;
+
+        lock (_gate)
+        {
+            pending = [.. _pending];
+            _pending.Clear();
+        }
+
+        foreach (var (_, message) in pending)
+            TrySend(_mainWindow, message);
+    }
 
     /// <summary>Hands over a URL that was too long to travel in the popup's start URL.</summary>
     private void FlushPendingPopupUrl(PhotinoWindow? window)
