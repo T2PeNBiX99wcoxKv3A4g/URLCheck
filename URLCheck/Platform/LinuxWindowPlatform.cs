@@ -16,6 +16,15 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
     /// </summary>
     public bool DrawsWindowCorners { get; private set; }
 
+    /// <summary>
+    ///     When a resize that did not take is asked again. The first tries cover a window that is still
+    ///     being mapped; the later ones a compositor that only applies it once the surface has settled.
+    /// </summary>
+    private static readonly TimeSpan[] ResizeRetries =
+    [
+        TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(900), TimeSpan.FromMilliseconds(1800)
+    ];
+
     public void ConfigureMainWindow(PhotinoWindow window) => window.SetChromeless(true);
 
     public void OnMainWindowCreated(PhotinoWindow window)
@@ -49,6 +58,23 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
     public void KeepOnTop(PhotinoWindow window) => window.SetTopMost(true);
 
     public void Resize(PhotinoWindow window, int width, int height)
+    {
+        ApplySize(window, width, height);
+
+        // A Wayland surface that is still being mapped ignores a resize request, and the page asks for
+        // one as soon as it has rendered — which is exactly that moment. The window is asked again a
+        // few times, and a repeat does nothing once the size has taken.
+        foreach (var delay in ResizeRetries)
+            _ = Task.Delay(delay).ContinueWith(_ => Try.Run(() => window.Invoke(() =>
+                {
+                    if (window.Size.Height != height)
+                        ApplySize(window, width, height);
+                }))
+                .OnFailure(ex => Log.Debug(ex, "A repeated resize of {Title} failed", window.Title)));
+    }
+
+    /// <summary>The resize itself, with whatever the compositor has to be told.</summary>
+    private static void ApplySize(PhotinoWindow window, int width, int height)
     {
         window.SetSize(width, height);
 
