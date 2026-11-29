@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Photino.NET;
 using PhotinoNetUtils;
+using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Localization;
 using PhotinoNetUtils.Messaging;
 using PhotinoNetUtils.Platform;
@@ -72,7 +73,8 @@ internal static class Program
             // (settings, filter lists, scripts, the icon) happens while it starts, and the window
             // then attaches to an environment that is already running. It needs the profile this
             // build will use, and the schemes that profile answers.
-            WindowManager.PrepareWebViewData();
+            WindowManager.WebViewDataPath =
+                WebViewCache.Prepare(Constants.DataDirectory, AppIdentity.BuildToken);
 
             if (!PhotinoWindow.Prewarm(new PhotinoPrewarmOptions
                 {

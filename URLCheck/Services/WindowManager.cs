@@ -50,10 +50,10 @@ internal partial class WindowManager
 
     /// <summary>
     ///     Per-app web view data folder. On Windows, Photino defaults to a WebView2 folder shared by
-    ///     every Photino app, which breaks when another app holds it, so keep URLCheck's separate. The
-    ///     browser is warmed for the same folder before any window exists.
+    ///     every Photino app, which breaks when another app holds it, so keep URLCheck's separate. It is
+    ///     prepared once, before any window exists, so the browser can be warmed for the same folder.
     /// </summary>
-    public static string WebViewDataPath { get; } = Path.Combine(Constants.DataDirectory, "webview");
+    public static string WebViewDataPath { get; internal set; } = Path.Combine(Constants.DataDirectory, "webview");
 
     /// <summary>How often the pointer is checked while the button is visible.</summary>
     private static readonly TimeSpan PointerPollInterval = TimeSpan.FromMilliseconds(90);
@@ -375,30 +375,6 @@ internal partial class WindowManager
 
     /// <summary>Starts the message loop; blocks until the host window is closed for real.</summary>
     public void Run() => _mainWindow?.WaitForClose();
-
-    /// <summary>
-    ///     Drops the web view's data folder when this build is not the one that filled it. The scheme
-    ///     advertises no caching policy for the page, so a web view may keep serving the previous
-    ///     interface from its own cache — indefinitely on some engines — and that cache would otherwise
-    ///     grow with every upgrade. Only the profile folder goes; the marker that records the build
-    ///     lives beside it. It runs before the browser is warmed, so it never touches a live one.
-    /// </summary>
-    public static void PrepareWebViewData()
-    {
-        var marker = Path.Combine(Path.GetDirectoryName(WebViewDataPath)!, "webview.build");
-
-        // Called before the window exists, so the singleton's own logger may not exist yet.
-        Try.Run(() =>
-        {
-            if (File.Exists(marker) && File.ReadAllText(marker) != AppIdentity.BuildToken)
-            {
-                Constants.Logger.Information("This is a different build; clearing the web view's cache");
-                Directory.Delete(WebViewDataPath, true);
-            }
-
-            File.WriteAllText(marker, AppIdentity.BuildToken);
-        }).OnFailure(ex => Constants.Logger.Warning(ex, "Failed to prepare the web view's data folder"));
-    }
 
     /// <summary>
     ///     Records that the platform could not deliver a borderless popup, so the setting stops claiming
