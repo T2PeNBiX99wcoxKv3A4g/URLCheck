@@ -25,6 +25,14 @@ internal static class DataRoutes
     /// <summary>Header carrying the number of rows the block was built from.</summary>
     public const string TotalHeader = DataBlock.TotalHeader;
 
+    /// <summary>Guards the cached rule block, which a popup asks for every time it opens.</summary>
+    private static readonly Lock RulesLock = new();
+
+    /// <summary>The rule generation the cached block was built from, or -1 when there is none.</summary>
+    private static int _rulesVersion = -1;
+
+    private static DataAnswer? _rulesBlock;
+
     /// <summary>Answers one route by name, or null when the path is not one of ours.</summary>
     public static Task<DataAnswer?> ReadAsync(string path, CancellationToken token) => path switch
     {
@@ -52,6 +60,12 @@ internal static class DataRoutes
 
     private static async Task<DataAnswer?> FilterRulesAsync(CancellationToken token)
     {
+        var version = FilterService.Instance.RulesVersion;
+
+        lock (RulesLock)
+            if (_rulesVersion == version && _rulesBlock is { } cached)
+                return cached;
+
         var rules = await FilterService.Instance.DataRulesAsync(token);
 
         var block = new DataBlock(FilterRulesKind)
@@ -73,7 +87,15 @@ internal static class DataRoutes
                 ],
                 rule.Regex ? 1 : 0);
 
-        return Answer(block);
+        var answer = Answer(block);
+
+        lock (RulesLock)
+        {
+            _rulesVersion = version;
+            _rulesBlock = answer;
+        }
+
+        return answer;
     }
 
     private static async Task<DataAnswer?> ScriptsAsync()

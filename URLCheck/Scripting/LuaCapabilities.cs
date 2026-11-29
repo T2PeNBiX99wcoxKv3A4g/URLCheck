@@ -292,7 +292,9 @@ internal static class LuaCapabilities
     {
         try
         {
-            var engine = new Engine(options => options
+            // The engine owns pooled memory and the constraint objects its options asked for, so it
+            // is disposed with the call instead of waiting for the collector.
+            using var engine = new Engine(options => options
                 .TimeoutInterval(TimeSpan.FromMilliseconds(750))
                 .LimitMemory(16_000_000));
 

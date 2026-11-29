@@ -44,6 +44,9 @@ internal partial class FilterService
 
     private CompiledRules? _compiledRules;
 
+    /// <summary>Bumped whenever the effective rules change, so a block cached elsewhere can be dropped.</summary>
+    private int _rulesVersion;
+
     private List<RemoveParamRule>? _effectiveRules;
     private List<FilterListEntry>? _lists;
 
@@ -306,6 +309,12 @@ internal partial class FilterService
         }
     }
 
+    /// <summary>
+    ///     Changes every time the effective rules do. A caller that builds something expensive from
+    ///     them can keep it until this moves.
+    /// </summary>
+    public int RulesVersion => Volatile.Read(ref _rulesVersion);
+
     /// <summary>The built-in rules plus every enabled list. Callers hold the gate.</summary>
     private async Task<List<RemoveParamRule>> EffectiveRulesAsync()
     {
@@ -327,6 +336,7 @@ internal partial class FilterService
     {
         _effectiveRules = null;
         _compiledRules = null;
+        Interlocked.Increment(ref _rulesVersion);
     }
 
     /// <summary>
@@ -499,6 +509,27 @@ internal partial class FilterService
     {
         var compiled = new CompiledRules();
 
+        // Large lists repeat the same host or pattern across many rules; one compiled copy serves
+        // every rule that names it.
+        var expressions = new Dictionary<string, Regex>(StringComparer.Ordinal);
+        var hosts = new Dictionary<string, Regex>(StringComparer.OrdinalIgnoreCase);
+
+        Regex Expression(string pattern)
+        {
+            if (!expressions.TryGetValue(pattern, out var regex))
+                expressions[pattern] = regex = CompileRegex(pattern);
+
+            return regex;
+        }
+
+        Regex HostRegex(string host)
+        {
+            if (!hosts.TryGetValue(host, out var regex))
+                hosts[host] = regex = HostPattern(host);
+
+            return regex;
+        }
+
         foreach (var rule in rules)
         {
             var unrestricted = rule.UrlPattern is null &&
@@ -509,29 +540,29 @@ internal partial class FilterService
             if (unrestricted)
             {
                 if (rule.Regex)
-                    compiled.GlobalRegex.Add(CompileRegex(rule.Pattern));
+                    compiled.GlobalRegex.Add(Expression(rule.Pattern));
                 else
                     compiled.GlobalLiterals.Add(rule.Pattern);
 
                 continue;
             }
 
-            var hosts = rule.Include is { Count: > 0 } include
+            var included = rule.Include is { Count: > 0 } include
                 ? include.Select(host => (string?)host)
                 : [null];
 
-            foreach (var host in hosts)
+            foreach (var host in included)
             {
                 var scope = new CompiledRules.Scope
                 {
-                    Host = host is null ? null : HostPattern(host),
-                    Url = rule.UrlPattern is null ? null : CompileRegex(rule.UrlPattern),
-                    Exclude = rule.Exclude?.Select(HostPattern).ToList(),
-                    UrlExceptions = rule.UrlExceptions?.Select(CompileRegex).ToList()
+                    Host = host is null ? null : HostRegex(host),
+                    Url = rule.UrlPattern is null ? null : Expression(rule.UrlPattern),
+                    Exclude = rule.Exclude?.Select(HostRegex).ToList(),
+                    UrlExceptions = rule.UrlExceptions?.Select(Expression).ToList()
                 };
 
                 if (rule.Regex)
-                    scope.Regexes.Add(CompileRegex(rule.Pattern));
+                    scope.Regexes.Add(Expression(rule.Pattern));
                 else
                     scope.Literals.Add(rule.Pattern);
 
@@ -551,10 +582,13 @@ internal partial class FilterService
 
     private static bool IsTracked(string key, CompiledRules rules, string host, string url)
     {
-        var name = key.ToLowerInvariant();
-
-        if (rules.GlobalLiterals.Contains(name) || rules.GlobalRegex.Any(expression => expression.IsMatch(key)))
+        // The literals and the expressions are both case-insensitive, so the key is used as it came.
+        if (rules.GlobalLiterals.Contains(key))
             return true;
+
+        foreach (var expression in rules.GlobalRegex)
+            if (expression.IsMatch(key))
+                return true;
 
         foreach (var scope in rules.Scopes)
         {
@@ -564,17 +598,30 @@ internal partial class FilterService
             if (scope.Url is not null && !scope.Url.IsMatch(url))
                 continue;
 
-            if (scope.Exclude?.Any(expression => expression.IsMatch(host)) == true)
+            if (scope.Exclude is { } exclude && MatchesAny(exclude, host))
                 continue;
 
-            if (scope.UrlExceptions?.Any(expression => expression.IsMatch(url)) == true)
+            if (scope.UrlExceptions is { } urlExceptions && MatchesAny(urlExceptions, url))
                 continue;
 
-            if (scope.Literals.Contains(name) || scope.Regexes.Any(expression => expression.IsMatch(key)))
+            if (scope.Literals.Contains(key))
                 return true;
+
+            foreach (var expression in scope.Regexes)
+                if (expression.IsMatch(key))
+                    return true;
         }
 
         return false;
+
+        static bool MatchesAny(List<Regex> expressions, string value)
+        {
+            foreach (var expression in expressions)
+                if (expression.IsMatch(value))
+                    return true;
+
+            return false;
+        }
     }
 
     private string ReadBuiltin()

@@ -85,6 +85,16 @@ internal partial class ScriptEngine
     /// <summary>How long one regular expression may run; a URL script has to stay quick.</summary>
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);
 
+    /// <summary>
+    ///     The regular expressions the scripts use, compiled once and reused. A script can build a
+    ///     pattern from the URL it is handling, so the cache is capped: past that a pattern is compiled
+    ///     for the call and then dropped.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, Regex> Patterns = new(StringComparer.Ordinal);
+
+    /// <summary>How many compiled patterns are kept for reuse.</summary>
+    private const int MaxCachedPatterns = 128;
+
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     /// <summary>Two list requests can arrive together; only one of them may load the folder.</summary>
@@ -644,9 +654,13 @@ internal partial class ScriptEngine
             var chunk = state.Load(source, name);
             var results = state.ExecuteAsync(chunk).AsTask().GetAwaiter().GetResult();
 
-            return results.Length > 0 && results[0].TryRead<LuaFunction>(out var function)
-                ? (state, function, null)
-                : (state, null, "error.scriptNoFunction");
+            if (results.Length > 0 && results[0].TryRead<LuaFunction>(out var function))
+                return (state, function, null);
+
+            // A chunk that returns nothing has no function to keep a state for, and the state would
+            // otherwise stay resident until the folder is reloaded.
+            state.Dispose();
+            return (null, null, "error.scriptNoFunction");
         }
         catch (Exception ex)
         {
@@ -879,15 +893,23 @@ internal partial class ScriptEngine
     private static ValueTask<int> RegexGmatch(LuaFunctionExecutionContext context, CancellationToken cancellation)
     {
         var text = context.GetArgument(0).ToString();
-        var matches = RegexPattern(context.State, context.GetArgument(1).ToString()).Matches(text);
-        var index = 0;
+        var regex = RegexPattern(context.State, context.GetArgument(1).ToString());
+
+        // Only the position so far is kept: every match is found when the iterator is asked for it,
+        // so a long input does not hold all of its matches at once.
+        var position = 0;
 
         var iterator = new LuaFunction((inner, _) =>
         {
-            if (index >= matches.Count)
+            if (position > text.Length)
                 return new(inner.Return());
 
-            var match = matches[index++];
+            var match = regex.Match(text, position);
+            if (!match.Success)
+                return new(inner.Return());
+
+            // An empty match would otherwise be found again at the same place for ever.
+            position = match.Length == 0 ? match.Index + 1 : match.Index + match.Length;
 
             if (match.Groups.Count <= 1)
                 return new(inner.Return(match.Value));
@@ -936,14 +958,24 @@ internal partial class ScriptEngine
 
     private static Regex RegexPattern(LuaState state, string pattern)
     {
+        if (Patterns.TryGetValue(pattern, out var cached))
+            return cached;
+
+        Regex regex;
+
         try
         {
-            return new(pattern, RegexOptions.CultureInvariant, RegexTimeout);
+            regex = new(pattern, RegexOptions.CultureInvariant, RegexTimeout);
         }
         catch (ArgumentException ex)
         {
             throw new LuaRuntimeException(state, $"invalid pattern: {ex.Message}");
         }
+
+        if (Patterns.Count < MaxCachedPatterns)
+            Patterns.TryAdd(pattern, regex);
+
+        return regex;
     }
 
     private static void AddGroups(Match match, List<LuaValue> values)
