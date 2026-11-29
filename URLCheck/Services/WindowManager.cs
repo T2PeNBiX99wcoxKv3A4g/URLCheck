@@ -68,11 +68,11 @@ internal partial class WindowManager
     private static readonly TimeSpan PositionNudgeDelay = TimeSpan.FromMilliseconds(400);
 
     /// <summary>
-    ///     How long the window may stay hidden before its page is dropped. Long on purpose: a window
-    ///     that comes back within it is exactly as fast as before, and only an app that sits in the
-    ///     tray all day pays the one page load it costs on the way back.
+    ///     How long the window may stay hidden before its page is dropped. A window that comes back
+    ///     within it is exactly as fast as before; one left in the tray gives the page's memory back
+    ///     after a minute instead of holding it all day.
     /// </summary>
-    private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan SuspendDelay = TimeSpan.FromMinutes(1);
 
     private readonly Lock _gate = new();
 
