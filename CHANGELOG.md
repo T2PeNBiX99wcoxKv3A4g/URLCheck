@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.22.1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.22.0..v1.22.1) - 2026-11-29
+
+### ⚡ Performance
+
+- Suspend the hidden page after a minute instead of five - ([ed6e995](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/ed6e9954a8912f0f788cfe7ca61e34d6bda7df26))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(libs)* Update the shared library and bridge to 0.52.0 - ([6ca8b72](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/6ca8b72fc7a61569679238d3ccabf12959425457))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([60904d2](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/60904d27943ff1ce6a6335d52912a3308a5a00c5))
+
+### Build
+
+- Update the native library from the v0.1.1 release - ([dec665a](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/dec665a6c2dccb038370c64c32cfa09352215512))
+- Copy the current Photino libraries into Libs - ([8667639](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/86676397f67c33943c817a89ee104c9478a74027))
+
+
 ## [1.22.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.21.2..v1.22.0) - 2026-11-29
 
 ### ⛰️  Features
