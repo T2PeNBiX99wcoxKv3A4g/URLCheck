@@ -26,6 +26,7 @@ jobs:
       filename: 'URLCheck'
       dotnet_version: '11.0.x'
       runtimes: '["win-x64", "linux-x64"]'
+      nuget_feed_owner: ${{ github.repository_owner }}
       version_file_path: './URLCheck/URLCheck.csproj'
       prerelease: true
     secrets: inherit

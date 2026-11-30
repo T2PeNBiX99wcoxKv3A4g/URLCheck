@@ -32,6 +32,7 @@ jobs:
       filename: 'URLCheck'
       dotnet_version: '11.0.x'
       runtimes: '["win-x64", "linux-x64"]'
+      nuget_feed_owner: ${{ github.repository_owner }}
       version_file_path: './URLCheck/URLCheck.csproj'
       msi_script: 'installer/windows/build-msi.ps1'
       rpm_script: 'installer/linux/build-rpm.sh'
