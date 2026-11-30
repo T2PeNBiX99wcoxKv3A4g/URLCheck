@@ -994,9 +994,9 @@ internal partial class WindowManager
     }
 
     /// <summary>
-    ///     Opens a link the interface owns in the app's default browser. The system's http handler is
-    ///     this app whenever it is the registered default, so going through it would only reopen the
-    ///     inspection popup instead of showing the page.
+    ///     Opens a link the interface owns (the release page, a changelog link) with the system's
+    ///     handler. That is the user's own browser unless they made this app the default handler, in
+    ///     which case the URL comes back as a forwarded link and opens the inspection popup.
     /// </summary>
     private NativeResponse? OpenSystemUrl(NativeContext context)
     {
@@ -1005,14 +1005,10 @@ internal partial class WindowManager
             uri.Scheme is not ("http" or "https"))
             return context.Fail("system.openUrl.result", "error.missing_url");
 
-        var browser = ResolveBrowser(_settings.Current, null);
-        if (browser is null)
-            return context.Fail("system.openUrl.result", "error.no_browser");
-
-        var launched = Try.Run(() => BrowserService.Launch(browser, uri.AbsoluteUri));
-        if (launched.Exception is { } exception)
+        var started = Try.Run(() => SystemLauncher.Open(uri.AbsoluteUri));
+        if (started.Exception is { } exception)
         {
-            Log.Warning(exception, "Failed to open {Url} in the default browser", uri);
+            Log.Warning(exception, "Failed to open {Url} with the system handler", uri);
             return context.Fail("system.openUrl.result", "error.open_failed");
         }
 
