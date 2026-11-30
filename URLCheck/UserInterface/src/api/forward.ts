@@ -1,4 +1,4 @@
-import {Native} from "@photino-net-utils/bridge";
+import {Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import type {DeviceEntry} from "../types";
 
 export interface ForwardInfo {

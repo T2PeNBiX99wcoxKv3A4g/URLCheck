@@ -1,4 +1,4 @@
-import {loadSettings as load, loadSettingsDefaults, Native, resetSettings as reset, saveSettings as save} from "@photino-net-utils/bridge";
+import {loadSettings as load, loadSettingsDefaults, Native, resetSettings as reset, saveSettings as save} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import type {AppSettings} from "../types";
 
 /**

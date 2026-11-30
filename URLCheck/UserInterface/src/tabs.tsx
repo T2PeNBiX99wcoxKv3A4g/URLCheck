@@ -1,5 +1,5 @@
 import type React from "react";
-import type {LocalizationKey} from "@photino-net-utils/bridge";
+import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import type {IconProps} from "./components/Icons";
 import {CodeIcon, HistoryIcon, HomeIcon, SettingsIcon} from "./components/Icons";
 import {HistoryPage} from "./pages/HistoryPage";

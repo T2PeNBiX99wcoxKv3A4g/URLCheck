@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from "react";
 import styled from "styled-components";
-import {type LocalizationKey, Native, useTranslation} from "@photino-net-utils/bridge";
+import {type LocalizationKey, Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {PageContainer} from "../components/Layout";
 import {CodeEditor} from "../components/CodeEditor";
 import {

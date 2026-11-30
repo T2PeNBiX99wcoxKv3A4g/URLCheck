@@ -13,7 +13,7 @@ import "@fontsource/jetbrains-mono/latin-600.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
 import App from "./App";
 import {ContextMenu} from "./components/ContextMenu";
-import {LocalizationProvider} from "@photino-net-utils/bridge";
+import {LocalizationProvider} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {ThemeRoot} from "./components/ThemeRoot";
 import {PopupPage} from "./pages/PopupPage";
 import {SelectionButtonPage} from "./pages/SelectionButtonPage";

@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {type ThemeMode, useTheme} from "@photino-net-utils/bridge";
+import {type ThemeMode, useTheme} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {loadSettings, type SettingsPayload} from "../api/settings";
 import {onPushedEvent} from "../api/events";
 

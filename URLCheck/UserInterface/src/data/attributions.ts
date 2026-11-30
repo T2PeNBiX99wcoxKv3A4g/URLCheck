@@ -395,7 +395,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.`,
     },
     {
-        name: "@photino-net-utils/bridge",
+        name: "@t2penbix99wcoxkv3a4g/photino-net-utils",
         version: "0.30.1",
         license: "MIT",
         text: `MIT License

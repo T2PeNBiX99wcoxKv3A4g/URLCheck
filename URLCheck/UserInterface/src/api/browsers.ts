@@ -1,4 +1,4 @@
-import {Native} from "@photino-net-utils/bridge";
+import {Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import type {BrowserEntry} from "../types";
 
 /** Asks the C# backend to enumerate installed browsers from the Windows registry. */

@@ -7,7 +7,7 @@
  * lists, ClearURLs' JSON catalog and Firefox's query-stripping records. The format is detected from
  * the downloaded content.
  */
-import type {LocalizationKey} from "@photino-net-utils/bridge";
+import type {LocalizationKey} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 
 export interface CatalogEntry {
     name: string;

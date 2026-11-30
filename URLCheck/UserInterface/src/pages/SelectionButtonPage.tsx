@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import styled, {keyframes} from "styled-components";
 import {hideSelectionButton, showPopup} from "../api/system";
-import {Native, useTranslation} from "@photino-net-utils/bridge";
+import {Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {LogoIcon} from "../components/Icons";
 
 const popIn = keyframes`

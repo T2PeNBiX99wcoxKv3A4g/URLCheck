@@ -29,7 +29,7 @@ import {
 } from "../components/Icons";
 import {PageContainer, SectionTitle, StackCard} from "../components/Layout";
 import {Dropdown} from "../components/Dropdown";
-import {type LocalizationKey, loadStrings, Markdown, Native, type Translate, useLocale, useTranslation} from "@photino-net-utils/bridge";
+import {type LocalizationKey, loadStrings, Markdown, Native, type Translate, useLocale, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {AppSettings, BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
 import {
     emptySettings,

@@ -1,7 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 import {findTab, type TabType} from "../tabs";
-import {useTranslation} from "@photino-net-utils/bridge";
+import {useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 
 interface HeaderProps {
     currentTab: TabType;

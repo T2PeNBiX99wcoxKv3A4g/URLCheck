@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import styled from "styled-components";
 import {DEFAULT_TAB, findTab, type TabType} from "./tabs";
-import {Native, ResizeHandles, useWindowCorners} from "@photino-net-utils/bridge";
+import {Native, ResizeHandles, useWindowCorners} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {NavigationContext} from "./navigation";
 import {Sidebar} from "./components/Sidebar";
 import {Header} from "./components/Header";

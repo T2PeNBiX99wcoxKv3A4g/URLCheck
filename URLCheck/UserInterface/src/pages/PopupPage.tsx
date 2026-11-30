@@ -11,7 +11,7 @@ import {loadFilterRules} from "../api/filters";
 import {type CompiledRules, compileRules, stripTrackingParams, trackingParamKeys} from "../data/filterRules";
 import {type HostWarning, hostWarnings} from "../data/linkCheck";
 import {readableHost} from "../data/punycode";
-import {type LocalizationKey, Native, useTranslation} from "@photino-net-utils/bridge";
+import {type LocalizationKey, Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {
     AlertTriangleIcon,
     CheckCircleIcon,

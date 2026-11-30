@@ -3,7 +3,7 @@ import styled from "styled-components";
 import {HistoryItem} from "../types";
 import {AlertTriangleIcon, SearchIcon, TrashIcon} from "../components/Icons";
 import {Card, PageContainer} from "../components/Layout";
-import {type LocalizationKey, Native, useLocale, useTranslation} from "@photino-net-utils/bridge";
+import {type LocalizationKey, Native, useLocale, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {clearHistory, listHistory} from "../api/history";
 import {showPopup} from "../api/system";
 

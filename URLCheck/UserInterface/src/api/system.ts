@@ -1,8 +1,8 @@
-import {Native} from "@photino-net-utils/bridge";
+import {Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 
 /**
  * The app-side system messages the shared bridge does not know about. App info, startup and update
- * calls come straight from `@photino-net-utils/bridge`.
+ * calls come straight from `@t2penbix99wcoxkv3a4g/photino-net-utils`.
  */
 export {
     type AppInfo,
@@ -24,7 +24,7 @@ export {
     setStartup,
     startUpdateDownload,
     startupStatus,
-} from "@photino-net-utils/bridge";
+} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 
 /** Fallback only for the browser preview; the desktop host owns the real release URL. */
 export const RELEASES_URL = "https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/releases/latest";
