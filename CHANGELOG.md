@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.23.2](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.1..v1.23.2) - 2026-11-30
+
+### ⚙️ Miscellaneous Tasks
+
+- Grant the workflows read access to GitHub Packages - ([1bc8062](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/1bc80622b339a97edb45794be6607db8e51dd62c))
+- Authenticate the feed for the release build - ([8978e35](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/8978e359bf27ec657c0a73225d5fee29674251e9))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([b66eaa5](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/b66eaa57d5b652e833e74c2119bd54d23a63243f))
+
+### Build
+
+- Take Photino from the packages instead of Libs - ([7afb3e1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/7afb3e1b383c42e353bc704daecbbed1e3491eae))
+
+
 ## [1.23.1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.0..v1.23.1) - 2026-11-30
 
 ### Action
