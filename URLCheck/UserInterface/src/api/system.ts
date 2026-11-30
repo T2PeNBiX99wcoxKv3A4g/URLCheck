@@ -20,8 +20,6 @@ export {
     onUpdateChangelog,
     onUpdateProgress,
     openLogsFolder,
-    openReleasesPage,
-    openUrl,
     setStartup,
     startUpdateDownload,
     startupStatus,
@@ -29,6 +27,24 @@ export {
 
 /** Fallback only for the browser preview; the desktop host owns the real release URL. */
 export const RELEASES_URL = "https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/releases/latest";
+
+/**
+ * Opens a link in the app's default browser. The system's own http handler is this app whenever it
+ * is registered as the default browser, so handing the URL to it would only open the popup again.
+ */
+export async function openUrl(url: string): Promise<void> {
+    if (!Native.available) {
+        window.open(url, "_blank", "noreferrer");
+        return;
+    }
+
+    await Native.request("system.openUrl", {url});
+}
+
+/** Opens the release page with the app's default browser, not the system handler (which is us). */
+export function openReleasesPage(fallbackUrl?: string): Promise<void> {
+    return openUrl(fallbackUrl ?? RELEASES_URL);
+}
 
 /** Simulates a link click: asks the backend to open (or navigate) the inspection popup. */
 export async function showPopup(url: string): Promise<void> {

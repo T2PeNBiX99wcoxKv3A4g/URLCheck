@@ -325,6 +325,9 @@ internal partial class WindowManager
             case "app.pull":
                 return Pull(context);
 
+            case "system.openUrl":
+                return OpenSystemUrl(context);
+
             default:
                 return null;
         }
@@ -988,6 +991,32 @@ internal partial class WindowManager
                 .GetOrNull()?.Data;
 
         return context.Reply("app.pull.result", new AppEventPayload(type, payload));
+    }
+
+    /// <summary>
+    ///     Opens a link the interface owns in the app's default browser. The system's http handler is
+    ///     this app whenever it is the registered default, so going through it would only reopen the
+    ///     inspection popup instead of showing the page.
+    /// </summary>
+    private NativeResponse? OpenSystemUrl(NativeContext context)
+    {
+        if (context.Payload<OpenUrlRequest>()?.Url is not { Length: > 0 } url ||
+            !Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            uri.Scheme is not ("http" or "https"))
+            return context.Fail("system.openUrl.result", "error.missing_url");
+
+        var browser = ResolveBrowser(_settings.Current, null);
+        if (browser is null)
+            return context.Fail("system.openUrl.result", "error.no_browser");
+
+        var launched = Try.Run(() => BrowserService.Launch(browser, uri.AbsoluteUri));
+        if (launched.Exception is { } exception)
+        {
+            Log.Warning(exception, "Failed to open {Url} in the default browser", uri);
+            return context.Fail("system.openUrl.result", "error.open_failed");
+        }
+
+        return context.Reply("system.openUrl.result", new OkPayload());
     }
 
     public void Exit()
