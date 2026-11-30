@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.23.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.22.3..v1.23.0) - 2026-11-30
+
+### ⛰️  Features
+
+- Keep devtools and browser shortcuts out of release builds - ([827e624](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/827e6249722676007e4f0da6eefdd5b23a6cf542))
+
+### 🐛 Bug Fixes
+
+- Resolve relative redirect targets against the request - ([262f838](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/262f8389d8020dbfa4405c49569d8fcc0af5e016))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([dbbd134](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/dbbd1345fc4b8e3fe75882ced80e4f457b7bce65))
+
+
 ## [1.22.3](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.22.2..v1.22.3) - 2026-11-30
 
 ### 🐛 Bug Fixes
