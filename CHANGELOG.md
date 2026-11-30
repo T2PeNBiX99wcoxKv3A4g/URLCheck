@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.22.3](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.22.2..v1.22.3) - 2026-11-30
+
+### 🐛 Bug Fixes
+
+- Hand app links to the system handler - ([b68ffb2](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/b68ffb26a229e2567fe8558ae74e69caba99e693))
+- Open app links in the configured browser - ([cb768f6](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/cb768f6ed37e0ba02e388fea62c9fc8b4fcd378c))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(libs)* Update the shared library and bridge to 0.52.1 - ([d3e47c9](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/d3e47c951b1d8083557c6b10b37df90862e74566))
+- *(libs)* Take the single-instance pipe fix - ([7cd551f](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/7cd551f1be717866f8dc537adb4ad2136e8cbbd7))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([af82c6b](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/af82c6bafc1fc10b40e52d436c2dcfda0e73062e))
+
+
 ## [1.22.2](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.22.1..v1.22.2) - 2026-11-29
 
 ### 🚜 Refactor
