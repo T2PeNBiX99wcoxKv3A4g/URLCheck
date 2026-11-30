@@ -51,8 +51,8 @@ internal sealed record HistoryListPayload(IReadOnlyList<HistoryItemPayload> Entr
 internal sealed record HistoryItemPayload(int Id, string Url, long Timestamp);
 
 /// <summary>
-///     Body for <c>inspect.status</c>. <paramref name="Location" /> is the target of the redirect
-///     whose status is reported, or null when the response was not a redirect.
+///     Body for <c>inspect.status</c>. <paramref name="Location" /> is the absolute target of the
+///     redirect whose status is reported, or null when the response was not a redirect.
 /// </summary>
 internal sealed record InspectStatusPayload(int StatusCode, string StatusText, bool Ok, string? Location);
 

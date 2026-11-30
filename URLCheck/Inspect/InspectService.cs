@@ -12,7 +12,8 @@ internal partial class InspectService
     /// <summary>
     ///     Never follows redirects, so the response keeps its own status: a redirect comes back as the
     ///     exact 3xx it is (301, 302, 303, 307, 308, ...) together with its Location. The popup then
-    ///     reports that code and jumps to the target.
+    ///     reports that code and jumps to the target, which is always absolute: a relative Location is
+    ///     resolved against the request first, so the popup never receives a host-less URL.
     /// </summary>
     private static readonly HttpClient Client = new(new SocketsHttpHandler
     {
@@ -45,7 +46,7 @@ internal partial class InspectService
             using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
 
             return new InspectStatusPayload((int)response.StatusCode, response.ReasonPhrase ?? string.Empty,
-                response.IsSuccessStatusCode, response.Headers.Location?.ToString());
+                response.IsSuccessStatusCode, RedirectTarget(response, request.RequestUri!)?.ToString());
         });
 
         // A failed request (DNS, TLS, timeout, ...) is reported as a non-OK status.
@@ -67,13 +68,23 @@ internal partial class InspectService
 
         using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token);
 
+        var next = RedirectTarget(response, request.RequestUri!);
+        return next?.Scheme is "http" or "https" ? next.ToString() : null;
+    }
+
+    /// <summary>
+    ///     The absolute target of a redirect, or null when the response is not one. A <c>Location</c>
+    ///     may be a relative reference (<c>/home/launch?worldId=...</c>), which the popup cannot open,
+    ///     so it is resolved against the request that returned it, exactly like a browser does.
+    /// </summary>
+    private static Uri? RedirectTarget(HttpResponseMessage response, Uri requestUri)
+    {
         // Only a real redirect counts: a 201 Created can carry a Location too, and following that
         // would be an unexpected jump.
         if ((int)response.StatusCode is < 300 or >= 400 || response.Headers.Location is not { } location)
             return null;
 
-        var next = new Uri(new(url), location);
-        return next.Scheme is "http" or "https" ? next.ToString() : null;
+        return Uri.TryCreate(requestUri, location, out var target) ? target : null;
     }
 
     /// <summary>
