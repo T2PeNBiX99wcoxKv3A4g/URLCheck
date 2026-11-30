@@ -345,6 +345,11 @@ internal partial class WindowManager
             .SetSize(new(1024, 720))
             .SetMinSize(720, 480)
             .SetContextMenuEnabled(false)
+            // A release is a URL utility, not a browser: no developer tools and no browser shortcuts
+            // (F5, Ctrl+R, F12, Ctrl+Shift+I). A debug build keeps both, so the page can still be
+            // inspected and reloaded by hand.
+            .SetDevToolsEnabled(Constants.IsDebugMode)
+            .SetBrowserAcceleratorKeysEnabled(Constants.IsDebugMode)
             // Only here so that nothing flashes: the native show skips a minimised window, and the
             // window is hidden outright below either way.
             .SetMinimized(!ShowMainWindowOnStartup)
@@ -601,6 +606,8 @@ internal partial class WindowManager
                 .SetTitle(Constants.SelectionButtonTitle)
                 .SetTemporaryFilesPath(WebViewDataPath)
                 .SetContextMenuEnabled(false)
+                .SetDevToolsEnabled(Constants.IsDebugMode)
+                .SetBrowserAcceleratorKeysEnabled(Constants.IsDebugMode)
                 .SetUseOsDefaultSize(false)
                 .SetUseOsDefaultLocation(false)
                 .SetLocation(new(x, y))
@@ -796,6 +803,8 @@ internal partial class WindowManager
                 .SetTitle(Constants.PopupTitle)
                 .SetTemporaryFilesPath(WebViewDataPath)
                 .SetContextMenuEnabled(false)
+                .SetDevToolsEnabled(Constants.IsDebugMode)
+                .SetBrowserAcceleratorKeysEnabled(Constants.IsDebugMode)
                 .RegisterResourceHandler(AppScheme, HandleResource)
                 .RegisterWebMessageReceivedHandler((sender, message) =>
                     _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
