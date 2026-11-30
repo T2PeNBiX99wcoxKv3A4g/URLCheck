@@ -14,6 +14,7 @@ on:
       - ".github/workflows/site.yml"
 
 permissions:
+  packages: read
   contents: write
   pages: write
   id-token: write
