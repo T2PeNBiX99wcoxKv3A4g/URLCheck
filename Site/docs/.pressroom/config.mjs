@@ -18,7 +18,7 @@ export default defineSite(() => ({
     icon: "./icon.svg",
     repository,
     defaultLanguage: "en-US",
-    appearance: "dark",
+    appearance: "system",
     search: true,
 
     screenshots: {
