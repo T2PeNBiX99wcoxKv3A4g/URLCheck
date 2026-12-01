@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.8-12f8750](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.7..v1.23.8-12f8750) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Build the pre-release against the tray pre-release packages - ([12f8750](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/12f87502c665fcb5a48502fb586b957cd529877f))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([5b43057](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/5b43057d9bf5b8513c3a9888284a523cdf345923))
+
+
 ## [1.23.7](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.6..v1.23.7) - 2026-12-01
 
 ### 🐛 Bug Fixes
