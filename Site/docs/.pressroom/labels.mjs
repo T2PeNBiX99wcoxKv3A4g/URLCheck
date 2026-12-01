@@ -127,7 +127,7 @@ export const labels = {
             history: "更新履歴"
         },
         footer: {
-            message: "Released under the MIT License.",
+            message: "MIT ライセンスで公開しています。",
             copyright: "Copyright © 2026-present yukiyosanako / ゆきよさなこ"
         },
         theme: {
@@ -237,7 +237,7 @@ export const labels = {
             history: "更新记录"
         },
         footer: {
-            message: "Released under the MIT License.",
+            message: "以 MIT 授权发布。",
             copyright: "Copyright © 2026-present yukiyosanako / ゆきよさなこ"
         },
         theme: {
@@ -347,7 +347,7 @@ export const labels = {
             history: "更新紀錄"
         },
         footer: {
-            message: "Released under the MIT License.",
+            message: "以 MIT 授權發布。",
             copyright: "Copyright © 2026-present yukiyosanako / ゆきよさなこ"
         },
         theme: {
