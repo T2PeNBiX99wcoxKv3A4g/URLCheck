@@ -11,7 +11,7 @@ on:
       - "Lua/**"
       - "Site/**"
       - "LICENSE*"
-      - ".github/workflows/site.yml"
+      - ".github/workflows/pages.yml"
 
 permissions:
   packages: read

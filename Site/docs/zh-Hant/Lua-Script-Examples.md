@@ -1,13 +1,13 @@
-# Lua 脚本示例
+# Lua 腳本範例
 
-每个示例都是一个完整的脚本文件：把它保存为 `scripts` 文件夹中的 `something.lua`（
-脚本页面会显示该文件夹的位置），它就会对下一个 URL 生效。API 参考见
-[Lua 脚本](Lua-Scripts)。
+每個範例都是完整的腳本檔：將它存成 `scripts` 資料夾中的 `something.lua`（腳本頁面會顯示
+該資料夾在哪），它就會從下一個 URL 開始運作。API 參考請見
+[Lua 腳本](./Lua-Scripts.md)。
 
-脚本按文件名顺序运行，因此用数字前缀是控制顺序的简便方法（`01-strip-tracking.lua`、
-`02-force-https.lua` 等）。
+腳本依檔案名稱順序執行，因此用數字前綴是控制順序的簡單方法（`01-strip-tracking.lua`、
+`02-force-https.lua`、…）。
 
-## 剥离跟踪参数
+## 移除追蹤參數
 
 ```lua
 local tracking = {
@@ -24,7 +24,7 @@ return function(u)
 end
 ```
 
-## 丢弃某个站点的整个查询
+## 丟棄某個網站的整份查詢字串
 
 ```lua
 return function(u)
@@ -36,7 +36,7 @@ return function(u)
 end
 ```
 
-## 强制使用 HTTPS
+## 強制使用 HTTPS
 
 ```lua
 return function(u)
@@ -46,7 +46,7 @@ return function(u)
 end
 ```
 
-## 重写主机
+## 改寫主機
 
 ```lua
 return function(u)
@@ -58,7 +58,7 @@ return function(u)
 end
 ```
 
-## 只保留少数参数
+## 只保留少數參數
 
 ```lua
 local keep = { id = true, q = true }
@@ -74,7 +74,7 @@ return function(u)
 end
 ```
 
-## 添加一个参数
+## 新增參數
 
 ```lua
 return function(u)
@@ -84,7 +84,7 @@ return function(u)
 end
 ```
 
-## 移除值为空的参数
+## 移除空值的參數
 
 ```lua
 return function(u)
@@ -98,7 +98,7 @@ return function(u)
 end
 ```
 
-## 限制数值参数的范围
+## 限制數值參數的範圍
 
 ```lua
 return function(u)
@@ -112,10 +112,10 @@ return function(u)
 end
 ```
 
-## 完全替换 URL
+## 完全取代 URL
 
-返回字符串会替换 URL。该字符串会为你转义，但其结构（`/`、`?`、
-`&` 等）会按原样保留。
+回傳字串會取代 URL。該字串會為你轉義，但其結構（`/`、`?`、
+`&`、…）會依原樣保留。
 
 ```lua
 return function(u)
@@ -127,10 +127,10 @@ return function(u)
 end
 ```
 
-## 查看脚本收到什么
+## 看看腳本收到什麼
 
-脚本页面有一个测试框，因此这个示例很容易尝试，而且不会打开任何东西。它打印的所有内容
-都会出现在 Lua 日志中。
+腳本頁面有測試方塊，因此這個範例很容易在不開啟任何東西的情況下試用。它印出的所有內容
+都會出現在 Lua 日誌中。
 
 ```lua
 return function(u)
@@ -144,9 +144,9 @@ return function(u)
 end
 ```
 
-## 组合多个步骤
+## 合併多個步驟
 
-一个脚本可以做任意多的事，这往往比多个文件更简单：
+一個腳本可以做到任意多的事，這通常比拆成多個檔案更簡單：
 
 ```lua
 local tracking = { "utm_source", "utm_medium", "utm_campaign", "fbclid", "gclid" }

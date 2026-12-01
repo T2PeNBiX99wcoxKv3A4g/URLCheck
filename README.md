@@ -4,7 +4,7 @@
   <p><strong>Check the URL before it opens in your browser.</strong></p>
   <p>
     <a href="https://t2penbix99wcoxkv3a4g.github.io/URLCheck/">Website</a> ·
-    <a href="https://t2penbix99wcoxkv3a4g.github.io/URLCheck/#/docs/Lua-Scripts">Documentation</a>
+    <a href="https://t2penbix99wcoxkv3a4g.github.io/URLCheck/en-US/docs/Lua-Scripts/">Documentation</a>
   </p>
   <p>
     <a href="README.ja.md">日本語</a> ·

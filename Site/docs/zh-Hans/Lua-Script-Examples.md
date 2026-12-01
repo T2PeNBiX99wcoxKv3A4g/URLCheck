@@ -1,13 +1,13 @@
-# Lua script examples
+# Lua 脚本示例
 
-Every example is a complete script file: save it as `something.lua` in the `scripts` folder (the
-Scripts page shows where that is) and it starts working with the next URL. See
-[Lua scripts](Lua-Scripts) for the API reference.
+每个示例都是一个完整的脚本文件：把它保存为 `scripts` 文件夹中的 `something.lua`（
+脚本页面会显示该文件夹的位置），它就会对下一个 URL 生效。API 参考见
+[Lua 脚本](./Lua-Scripts.md)。
 
-Scripts run in file-name order, so a numeric prefix is an easy way to control it (`01-strip-tracking.lua`,
-`02-force-https.lua`, …).
+脚本按文件名顺序运行，因此用数字前缀是控制顺序的简便方法（`01-strip-tracking.lua`、
+`02-force-https.lua` 等）。
 
-## Strip tracking parameters
+## 剥离跟踪参数
 
 ```lua
 local tracking = {
@@ -24,7 +24,7 @@ return function(u)
 end
 ```
 
-## Drop the whole query for a site
+## 丢弃某个站点的整个查询
 
 ```lua
 return function(u)
@@ -36,7 +36,7 @@ return function(u)
 end
 ```
 
-## Force HTTPS
+## 强制使用 HTTPS
 
 ```lua
 return function(u)
@@ -46,7 +46,7 @@ return function(u)
 end
 ```
 
-## Rewrite a host
+## 重写主机
 
 ```lua
 return function(u)
@@ -58,7 +58,7 @@ return function(u)
 end
 ```
 
-## Keep only a few parameters
+## 只保留少数参数
 
 ```lua
 local keep = { id = true, q = true }
@@ -74,7 +74,7 @@ return function(u)
 end
 ```
 
-## Add a parameter
+## 添加一个参数
 
 ```lua
 return function(u)
@@ -84,7 +84,7 @@ return function(u)
 end
 ```
 
-## Remove parameters that are empty
+## 移除值为空的参数
 
 ```lua
 return function(u)
@@ -98,7 +98,7 @@ return function(u)
 end
 ```
 
-## Clamp a numeric parameter
+## 限制数值参数的范围
 
 ```lua
 return function(u)
@@ -112,10 +112,10 @@ return function(u)
 end
 ```
 
-## Replace the URL entirely
+## 完全替换 URL
 
-Returning a string replaces the URL. The string is escaped for you, but its structure (`/`, `?`,
-`&`, …) is kept as written.
+返回字符串会替换 URL。该字符串会为你转义，但其结构（`/`、`?`、
+`&` 等）会按原样保留。
 
 ```lua
 return function(u)
@@ -127,10 +127,10 @@ return function(u)
 end
 ```
 
-## See what a script receives
+## 查看脚本收到什么
 
-The Scripts page has a test box, so this one is easy to try without opening anything. Everything it
-prints shows up in the Lua log.
+脚本页面有一个测试框，因此这个示例很容易尝试，而且不会打开任何东西。它打印的所有内容
+都会出现在 Lua 日志中。
 
 ```lua
 return function(u)
@@ -144,9 +144,9 @@ return function(u)
 end
 ```
 
-## Combine several steps
+## 组合多个步骤
 
-One script can do as much as it likes, which is often simpler than several files:
+一个脚本可以做任意多的事，这往往比多个文件更简单：
 
 ```lua
 local tracking = { "utm_source", "utm_medium", "utm_campaign", "fbclid", "gclid" }

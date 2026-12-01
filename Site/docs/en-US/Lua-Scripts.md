@@ -5,7 +5,7 @@ change it, and hand it back — before the inspection popup opens and before any
 browser.
 
 This page explains how scripting works. For every function the sandbox provides, see the
-[API reference](API). For ready-made scripts see [Lua script examples](Lua-Script-Examples).
+[API reference](./API.md). For ready-made scripts see [Lua script examples](./Lua-Script-Examples.md).
 
 ## Where scripts live
 
@@ -224,8 +224,8 @@ The log keeps the last 200 lines; the **Clear** button empties it.
 
 Scripts run in a sandbox that can work on text and numbers:
 
-- **Available:** the base library ([_G](_G)), [string](string), [table](table), [math](math),
-  [bit32](bit32), [coroutine](coroutine), plus `base64`, `json`, `http` and `js` (see below).
+- **Available:** the base library ([_G](./_G.md)), [string](./string.md), [table](./table.md), [math](./math.md),
+  [bit32](./bit32.md), [coroutine](./coroutine.md), plus `base64`, `json`, `http` and `js` (see below).
 - **Not available:** `io`, `os`, `debug`, `package`, `require`, `dofile` and `loadfile`. A script
   cannot read files or start programs.
 - Each script gets **8 seconds** per URL, including any network request. A script that runs longer is

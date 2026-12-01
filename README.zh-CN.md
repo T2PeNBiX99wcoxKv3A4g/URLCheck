@@ -4,7 +4,7 @@
   <p><strong>在浏览器打开链接之前先检查 URL。</strong></p>
   <p>
     <a href="https://t2penbix99wcoxkv3a4g.github.io/URLCheck/">网站</a> ·
-    <a href="https://t2penbix99wcoxkv3a4g.github.io/URLCheck/#/docs/Lua-Scripts">文档</a>
+    <a href="https://t2penbix99wcoxkv3a4g.github.io/URLCheck/en-US/docs/Lua-Scripts/">文档</a>
   </p>
   <p>
     <a href="README.md">English</a> ·

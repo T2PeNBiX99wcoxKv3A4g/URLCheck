@@ -5,8 +5,8 @@ URL を調べ、変更し、返すことができます。これは確認用ポ�
 届く前に行われます。
 
 このページではスクリプトの仕組みを説明します。サンドボックスが提供するすべての関数については
-[API リファレンス](API) を参照してください。すぐに使えるスクリプトについては
-[Lua スクリプトの例](Lua-Script-Examples) を参照してください。
+[API リファレンス](./API.md) を参照してください。すぐに使えるスクリプトについては
+[Lua スクリプトの例](./Lua-Script-Examples.md) を参照してください。
 
 ## スクリプトの場所
 
@@ -226,8 +226,8 @@ end
 
 スクリプトはテキストと数値を扱うサンドボックス内で実行されます。
 
-- **利用可能:** 基本ライブラリ（[_G](_G)）、[string](string)、[table](table)、[math](math)、
-  [bit32](bit32)、[coroutine](coroutine)。さらに `base64`、`json`、`http`、`js`（下記）。
+- **利用可能:** 基本ライブラリ（[_G](./_G.md)）、[string](./string.md)、[table](./table.md)、[math](./math.md)、
+  [bit32](./bit32.md)、[coroutine](./coroutine.md)。さらに `base64`、`json`、`http`、`js`（下記）。
 - **利用不可:** `io`、`os`、`debug`、`package`、`require`、`dofile`、`loadfile`。スクリプトは
   ファイルを読んだり、プログラムを起動したりできません。
 - 各スクリプトには URL ごとに **8 秒** が与えられます（ネットワーク通信を含む）。それより長く

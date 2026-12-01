@@ -2,7 +2,7 @@
 
 どの例も完全なスクリプト ファイルです。`scripts` フォルダー（場所は Scripts ページに表示されます）に
 `something.lua` として保存すれば、次の URL から動作します。API リファレンスについては
-[Lua スクリプト](Lua-Scripts) を参照してください。
+[Lua スクリプト](./Lua-Scripts.md) を参照してください。
 
 スクリプトはファイル名順に実行されるため、数値の接頭辞を付けるのが順序を制御する簡単な方法です
 （`01-strip-tracking.lua`、`02-force-https.lua` など）。

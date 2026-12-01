@@ -3,8 +3,8 @@
 URLCheck 可以對每個進來的 URL 執行小型的 Lua 腳本。腳本可以檢視 URL、修改它，然後交回去 —
 這一切都發生在檢查彈窗開啟之前、也在任何東西送達瀏覽器之前。
 
-本頁說明腳本如何運作。沙箱提供的每個函式請見 [API 參考](API)。現成的腳本請見
-[Lua 腳本範例](Lua-Script-Examples)。
+本頁說明腳本如何運作。沙箱提供的每個函式請見 [API 參考](./API.md)。現成的腳本請見
+[Lua 腳本範例](./Lua-Script-Examples.md)。
 
 ## 腳本存放位置
 
@@ -215,8 +215,8 @@ end
 
 腳本在處理文字與數字的沙箱中執行：
 
-- **可用：** 基礎函式庫（[_G](_G)）、[string](string)、[table](table)、[math](math)、
-  [bit32](bit32)、[coroutine](coroutine)，以及 `base64`、`json`、`http`、`js`（見下）。
+- **可用：** 基礎函式庫（[_G](./_G.md)）、[string](./string.md)、[table](./table.md)、[math](./math.md)、
+  [bit32](./bit32.md)、[coroutine](./coroutine.md)，以及 `base64`、`json`、`http`、`js`（見下）。
 - **無法使用：** `io`、`os`、`debug`、`package`、`require`、`dofile` 與 `loadfile`。
   腳本無法讀取檔案或啟動程式。
 - 每個腳本對每個 URL 有 **8 秒**（包含網路請求）。執行超過時間的腳本會被中止並視為錯誤。
