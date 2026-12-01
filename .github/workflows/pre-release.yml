@@ -30,4 +30,8 @@ jobs:
       nuget_feed_owner: ${{ github.repository_owner }}
       version_file_path: './URLCheck/URLCheck.csproj'
       prerelease: true
+      msi_script: 'installer/windows/build-msi.ps1'
+      rpm_script: 'installer/linux/build-rpm.sh'
+      deb_script: 'installer/linux/build-deb.sh'
+      arch_script: 'installer/linux/build-arch.sh'
     secrets: inherit
