@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.23.5](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.4..v1.23.5) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Note why the Windows SDK reference pack keeps its version - ([940b704](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/940b704364c4ed26acf46092e151b7958d4ed6aa))
+- Let NuGet float the package versions - ([8b46fe6](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/8b46fe631d3a630c135c26085a58259a34a6c973))
+- Update packages and move to the new window APIs - ([6d904da](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/6d904da29bf275bd6bbae49507f5bcbdf498250f))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([aa0a02a](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/aa0a02a71b2255672b7f801a5373ba686e690fd4))
+
+### Build
+
+- *(site)* Follow the reader's light or dark setting - ([c6a7b4f](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/c6a7b4f8fe9777365f8a8b3f1b910aa28270d294))
+- *(site)* Name the changelog page in each language - ([12a610c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/12a610c2d795838dd4ce3f6058d46f2633fb2d55))
+- *(site)* Translate the licence line in the footer - ([5594bfb](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/5594bfb85a5fc541688b4f6ea5ee35ea6396c7cb))
+- *(site)* Follow Pressroom 0.2 and one footer - ([26e5d14](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/26e5d141d1c374e8af6e2c0c8f1d726985a87202))
+
+
 ## [1.23.4](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.3..v1.23.4) - 2026-12-01
 
 ### Action
