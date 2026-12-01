@@ -25,7 +25,16 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
         TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(900), TimeSpan.FromMilliseconds(1800)
     ];
 
-    public void ConfigureMainWindow(PhotinoWindow window) => window.SetChromeless(true);
+    public void ConfigureMainWindow(PhotinoWindow window)
+    {
+        window.SetChromeless(true);
+
+        // The RGBA visual has to exist before GTK shows the window, and the native layer applies it
+        // while the window is being created. A screen without one keeps the window opaque.
+        DrawsWindowCorners = LinuxGtk.CanBeTransparent;
+        if (DrawsWindowCorners)
+            window.SetTransparent(true);
+    }
 
     public void OnMainWindowCreated(PhotinoWindow window)
     {
@@ -33,10 +42,15 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
         // any — and the compositor stops adding its own frame.
         LinuxWindow.UseClientSideFrame(window.WindowHandle);
 
-        DrawsWindowCorners = LinuxWindow.EnableTransparency(window.WindowHandle);
-
         if (!DrawsWindowCorners)
+        {
             Log.Warning("The window cannot be transparent; its corners stay square");
+            return;
+        }
+
+        // The window itself is transparent now; WebKit still paints its own background behind the page.
+        if (!LinuxGtk.MakeWebViewTransparent(window.WindowHandle))
+            Log.Warning("The window is transparent but the web view still paints a background");
     }
 
     public void Hide(PhotinoWindow window)
@@ -116,6 +130,9 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
             .SetUseOsDefaultLocation(false)
             .SetSize(new(560, 640))
             .SetChromeless(borderless)
+            // The native layer applies the RGBA visual while it builds the window; asking for it
+            // afterwards is too late for GTK.
+            .SetTransparent(borderless)
             .SetTopMost(true)
             .Center();
 
@@ -123,8 +140,8 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
     }
 
     /// <summary>
-    ///     The window exists now and has not been realised yet, which is the only moment the visual can
-    ///     still be set — at ConfigurePopup time Photino has not created it at all.
+    ///     The window exists now: the native layer has already applied the RGBA visual, so only the
+    ///     web view's own background is left.
     /// </summary>
     public void OnPopupCreated(PhotinoWindow window, bool borderless)
     {
@@ -134,12 +151,6 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
         // Wayland leaves an undecorated window to the compositor's frame, so the popup asks GTK for
         // client-side decorations without a titlebar — the same as the host window.
         LinuxWindow.UseClientSideFrame(window.WindowHandle);
-
-        if (!LinuxGtk.MakeTransparent(window.WindowHandle))
-        {
-            Log.Warning("The popup could not be made transparent after all");
-            return;
-        }
 
         // The window being transparent is not enough: WebKit paints its own opaque background behind the
         // page, which is what shows through the rounded corners.
@@ -174,9 +185,8 @@ internal partial class LinuxWindowPlatform  : IWindowPlatform
         // The pill is drawn by the interface, so it must not get the compositor's frame either.
         LinuxWindow.UseClientSideFrame(window.WindowHandle);
 
-        if (!LinuxGtk.MakeTransparent(window.WindowHandle))
-            return;
-
+        // The window asked for transparency before it was created, so the native layer already gave it
+        // the RGBA visual. Only the web view still paints a background behind the pill.
         LinuxGtk.MakeWebViewTransparent(window.WindowHandle);
     }
 

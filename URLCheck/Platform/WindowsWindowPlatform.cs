@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Photino.NET;
 using PhotinoNetUtils.Interop;
-using PhotinoNetUtils.Platform;
 
 namespace URLCheck.Platform;
 
@@ -23,12 +22,14 @@ internal partial class WindowsWindowPlatform  : IWindowPlatform
 
     public void ConfigureMainWindow(PhotinoWindow window)
     {
+        // The native window procedure drops the non-client area while the shell keeps seeing an
+        // ordinary window, which is what keeps tiling window managers arranging it.
+        window.SetChromeless(true, keepFrame: true);
     }
 
+    /// <summary>Nothing to do: the frame was configured before the window existed.</summary>
     public void OnMainWindowCreated(PhotinoWindow window)
     {
-        if (window.WindowHandle != IntPtr.Zero)
-            WindowFrame.RemoveTitleBar(window.WindowHandle);
     }
 
     /// <summary>Hides the window outright, the way closing it to the tray always has.</summary>
