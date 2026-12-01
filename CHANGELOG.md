@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.8](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.7..v1.23.8) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Fix the pre-release workflow and keep the stable package range - ([be955b5](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/be955b5a2b45da66034dc856fcbf00140639055d))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([5b43057](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/5b43057d9bf5b8513c3a9888284a523cdf345923))
+
+
 ## [1.23.7](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.6..v1.23.7) - 2026-12-01
 
 ### 🐛 Bug Fixes
