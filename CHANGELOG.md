@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.23.4](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.3..v1.23.4) - 2026-12-01
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([f33e85b](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/f33e85b669bb219c1a623167d9c537c4f64a5e53))
+
+### Build
+
+- *(site)* Rebuild the site with Pressroom - ([9d57d25](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/9d57d251655564d090a794327559abe934b0bba9))
+- *(site)* Import the renamed site package - ([8645e8a](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/8645e8a2914b33010ce68830e38ee6412a8a0282))
+
+
 ## [1.23.3](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.2..v1.23.3) - 2026-11-30
 
 ### Action
