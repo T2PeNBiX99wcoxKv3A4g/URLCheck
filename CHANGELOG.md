@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.8-210521e](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.8-12f8750..v1.23.8-210521e) - 2026-12-01
+
+### ⚙️ Miscellaneous Tasks
+
+- Authenticate the feed and build installers in the pre-release - ([210521e](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/210521ebac00409d04f6bbba2b0ea831f1ecd9e1))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([8ec0cf1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/8ec0cf1ee3c3b11fb91ce6a6c0749521f635fa6d))
+
+
 ## [1.23.8-12f8750](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.7..v1.23.8-12f8750) - 2026-12-01
 
 ### ⚙️ Miscellaneous Tasks
