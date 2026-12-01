@@ -13,7 +13,7 @@
         <!-- Generate embedded file manifest when the interface is served from embedded resources -->
         <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
         <RootNamespace>URLCheck</RootNamespace>
-        <Version>1.23.6</Version>
+        <Version>1.23.7</Version>
         <!-- A reference's XML file is IntelliSense text the running app never reads. The Windows SDK
              projection's is 13 MB, larger than anything else we ship, so it stays out. -->
         <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>

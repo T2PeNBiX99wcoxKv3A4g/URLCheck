@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.7](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.6..v1.23.7) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(linux)* Apply the window transparency after GTK realised the window - ([7c71bf7](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/7c71bf7be72c5e30f53a14808e1e22c68b5fb5d3))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([7fae70c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/7fae70c438165251439c27719356f243dcbc64d8))
+
+
 ## [1.23.6](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.5..v1.23.6) - 2026-12-01
 
 ### Action
