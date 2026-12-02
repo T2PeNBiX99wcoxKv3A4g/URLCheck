@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.23.10](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.9..v1.23.10) - 2026-12-02
+
+### ⚙️ Miscellaneous Tasks
+
+- Rebuild against Photino.NET 4.4.6 - ([37fcdd4](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/37fcdd4503872751aef4228f6a9e30d3124960c9))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([ee1018d](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/ee1018d695bab29701a7eeadeadf8b2fae188998))
+
+### Build
+
+- *(site)* Let Pressroom write the sitemap - ([05e497e](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/05e497e5d0de8fec8192f973ecb1fccda95876d8))
+- *(site)* Add the sitemap's optional changefreq and priority - ([2f6790b](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/2f6790b65b3ef4eb6d9c3c067e76decd8c7f7ffc))
+- *(site)* Keep the sitemap in the plain sitemaps.org format - ([878365c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/878365ccd475d8276ec11f51a6b30c89aadd1bbd))
+- *(site)* Fill the sitemap lastmod from each page's git date - ([fbebaac](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/fbebaacf74a67a715f15f9d1510ce4aaf9804fd4))
+
+
 ## [1.23.9](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.8..v1.23.9) - 2026-12-01
 
 ### ⚙️ Miscellaneous Tasks
