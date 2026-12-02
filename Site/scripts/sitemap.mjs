@@ -14,7 +14,7 @@ import {join} from "node:path";
 
 const file = join(process.cwd(), "docs", ".pressroom", "dist", "sitemap.xml");
 
-/** `<loc>` first, then `<lastmod>` when the page has one; the indentation follows the sitemaps.org sample. */
+/** `<loc>` first, then `<lastmod>`, then the two optional hints the sitemaps.org sample shows. */
 function entry(block) {
     const loc = /<loc>([\s\S]*?)<\/loc>/.exec(block)?.[1].trim();
     if (!loc) throw new Error("A <url> entry has no <loc>.");
@@ -23,6 +23,10 @@ function entry(block) {
     const lines = [`      <loc>${loc}</loc>`];
 
     if (lastmod) lines.push(`      <lastmod>${lastmod}</lastmod>`);
+
+    // The sample's own values. Google ignores both tags, so they stay uniform instead of pretending
+    // that one page matters more than another.
+    lines.push("      <changefreq>monthly</changefreq>", "      <priority>0.8</priority>");
 
     return `   <url>\n${lines.join("\n")}\n   </url>`;
 }
