@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "pressroom dev docs",
-    "build": "pressroom build docs",
+    "build": "pressroom build docs && node scripts/sitemap.mjs",
     "preview": "pressroom preview docs"
   },
   "dependencies": {
