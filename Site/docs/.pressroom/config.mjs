@@ -20,6 +20,8 @@ export default defineSite(() => ({
     defaultLanguage: "en-US",
     appearance: "system",
     search: true,
+    // The file's last commit is the page's last update, and what the sitemap puts in `<lastmod>`.
+    lastUpdated: true,
 
     screenshots: {
         main: "https://raw.githubusercontent.com/T2PeNBiX99wcoxKv3A4g/URLCheck/master/docs/main-window.png",
