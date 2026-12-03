@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.13](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.12..v1.23.13) - 2026-12-03
+
+### ⚙️ Miscellaneous Tasks
+
+- Rebuild against Photino.NET 4.4.8 - ([b6281d2](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/b6281d279abc0cfed2bb2f5ebc8c4e72b59ce8a5))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([a1c5a3c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/a1c5a3c9ff315f210bf8f6c0fa178560cd29b833))
+
+
 ## [1.23.12](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.11..v1.23.12) - 2026-12-03
 
 ### 🐛 Bug Fixes
