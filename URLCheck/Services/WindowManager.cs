@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Text.Json;
 using JetBrains.Annotations;
 using Photino.NET;
+using PhotinoNetUtils;
 using PhotinoNetUtils.Messaging;
 using PhotinoNetUtils.Platform;
 using PhotinoNetUtils.Services;
@@ -59,6 +60,12 @@ internal partial class WindowManager
     /// <summary>How often the pointer is checked while the button is visible.</summary>
     private static readonly TimeSpan PointerPollInterval = TimeSpan.FromMilliseconds(90);
 
+    /// <summary>
+    ///     How long the message loop is given to end after an exit request before the process is
+    ///     forced down. Long enough for a slow close, short enough to never look stuck.
+    /// </summary>
+    private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(5);
+
     /// <summary>How long the interface is given to paint its first frame before the window is hidden.</summary>
     private static readonly TimeSpan FirstRenderDelay = TimeSpan.FromMilliseconds(750);
 
@@ -95,6 +102,9 @@ internal partial class WindowManager
     private readonly Timer _pointerTimer;
     private readonly SettingsService _settings = SettingsService.Instance;
     private bool _allowClose;
+
+    /// <summary>Set by the first exit request, so a repeated one does not run the path again.</summary>
+    private bool _exiting;
 
     /// <summary>Where the button was really placed, so a press on it is told apart from a press away.</summary>
     private Point? _buttonAt;
@@ -421,7 +431,14 @@ internal partial class WindowManager
     }
 
     /// <summary>Starts the message loop; blocks until the host window is closed for real.</summary>
-    public void Run() => _mainWindow?.WaitForClose();
+    public void Run()
+    {
+        // The popup and the selection button are Photino windows too, and they are never closed —
+        // one is hidden, the other destroyed with its parent — so "the last window closed" never
+        // comes. The host window is the application; when it goes, the loop ends with it.
+        PhotinoApplication.Current.ShutdownMode = PhotinoShutdownMode.OnMainWindowClose;
+        _mainWindow?.WaitForClose();
+    }
 
     /// <summary>
     ///     Records that the platform could not deliver a borderless popup, so the setting stops claiming
@@ -1026,11 +1043,35 @@ internal partial class WindowManager
 
     public void Exit()
     {
+        lock (_gate)
+        {
+            if (_exiting)
+                return;
+
+            _exiting = true;
+        }
+
         _allowClose = true;
         _pageSuspension?.Dispose();
         _webViewRecovery?.Dispose();
         _clipboard.Stop();
+
+        // The icon goes first, so the tray never shows an application that is already leaving.
+        PhotinoTray.Hide();
         CloseWindow(_mainWindow);
+
+        // Closing the host window ends the loop, but a toolkit that fails to report that back
+        // would leave the process resident with nothing to show. Nothing else may keep it alive.
+        _ = Task.Delay(ExitTimeout).ContinueWith(_ => ForceExit());
+    }
+
+    /// <summary>Ends the process when the exit request did not end the message loop by itself.</summary>
+    private void ForceExit()
+    {
+        Log.Warning("The message loop did not end after the exit request; forcing the process down");
+        Try.Run(Logging.Shutdown).OnFailure(ex => Log.Debug(ex, "Could not flush the log"));
+
+        Environment.Exit(0);
     }
 
     /// <summary>Reloads the main UI from the tray's recovery action.</summary>
