@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.12](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.11..v1.23.12) - 2026-12-03
+
+### 🐛 Bug Fixes
+
+- *(exit)* End the message loop when the host window closes - ([5b7ff65](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/5b7ff65cff6d02cc196d992973196d8d3cfe4414))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([c38a322](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/c38a32260f74fdace5e1c364ed47208927de80bf))
+
+
 ## [1.23.11](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.10..v1.23.11) - 2026-12-02
 
 ### ⚙️ Miscellaneous Tasks
