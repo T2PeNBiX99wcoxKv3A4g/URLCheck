@@ -39,8 +39,6 @@
              window appears in 0.44 s instead of 0.49 s with about 5 MB less private commit. Jint is
              the one assembly that must stay whole; see the TrimmerRootAssembly below. -->
         <TrimMode>full</TrimMode>
-        <!-- Suppress trim warnings from third-party libraries -->
-        <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
     </PropertyGroup>
 
     <ItemGroup>
