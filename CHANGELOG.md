@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.15](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.14..v1.23.15) - 2026-12-06
+
+### ⚙️ Miscellaneous Tasks
+
+- Pin the Photino packages instead of floating them - ([9860eeb](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/9860eeba68a0bb72ed6365fd10eecf2c1471744e))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([755edd9](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/755edd9036da829da8f6478a8a715f22c17751b2))
+
+
 ## [1.23.14](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.13..v1.23.14) - 2026-12-06
 
 ### 🐛 Bug Fixes
