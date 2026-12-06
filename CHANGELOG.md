@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.14](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.13..v1.23.14) - 2026-12-06
+
+### 🐛 Bug Fixes
+
+- Reach the share sheet without built-in COM - ([f020a35](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/f020a35369ae7460e3277c20f1ba173785a7bc4d))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([23b23ad](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/23b23ad65169b4ae2c0446c232b53a07dfc33c2c))
+
+
 ## [1.23.13](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.12..v1.23.13) - 2026-12-03
 
 ### ⚙️ Miscellaneous Tasks
