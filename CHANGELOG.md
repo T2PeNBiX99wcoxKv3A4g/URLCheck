@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.23.17](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.16..v1.23.17) - 2026-12-12
+
+### 🐛 Bug Fixes
+
+- *(linux)* Show the tray icon once the window owns the toolkit - ([5da6b96](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/5da6b96509bacd301fb577f5a6ac0c4d81ff0e3d))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([f1b4183](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/f1b41831ed41f9c290e976cccc77c7c368d0600c))
+
+
 ## [1.23.16](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.15..v1.23.16) - 2026-12-12
 
 ### Action
