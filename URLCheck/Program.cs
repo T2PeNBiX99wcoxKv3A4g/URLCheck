@@ -159,6 +159,12 @@ internal static class Program
                 // The message loop is about to start, so windows can now be created safely.
                 singleInstance.StartServer(DispatchUrls);
 
+                // The tray icon is a toolkit object, so it is only built once the window owns the
+                // toolkit. Asked for any earlier, the request is merely queued and the answer can
+                // only say that nothing exists yet — which is the answer that closes the window for
+                // real instead of hiding it.
+                StartTray(iconPath);
+
                 if (startupUrls.Count > 0)
                     _ = Task.Run(() => Task.WhenAll(startupUrls.Select(DispatchUrlAsync)));
             };
@@ -172,8 +178,6 @@ internal static class Program
 
             // Needs the window manager: a forwarded URL is opened in the inspection popup.
             _ = ForwardService.Instance;
-
-            StartTray(iconPath);
 
             using var termination = TerminationSignals.Handle(manager.Exit);
             manager.Run();
@@ -245,7 +249,10 @@ internal static class Program
     /// </summary>
     /// <remarks>
     ///     The icon is native, so it is shown on the thread that owns the window: it reports clicks
-    ///     through that window's message queue.
+    ///     through that window's message queue. Call it once that window exists — a request made
+    ///     while the toolkit is still starting is only queued, and its answer says the icon is not
+    ///     there yet. The answer can be kept because the icon is built exactly once and never
+    ///     changes afterwards, so the state it reports is the state the close handler will see.
     /// </remarks>
     private static void StartTray(string? iconPath)
     {
