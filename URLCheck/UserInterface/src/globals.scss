@@ -1002,6 +1002,48 @@ html.window-rounded body {
   animation: uc-dialog-in 0.22s var(--ease-out);
 }
 
+// The custom tooltip. components/TooltipLayer moves every `title` in the document here as
+// `data-tooltip`, so one panel serves the whole interface and the engine's own box never appears.
+// It sits on the window instead of replacing it, so it is darker than a panel and does not take the
+// pointer: the control underneath must stay hoverable while its own panel is open.
+.tooltip {
+  position: fixed;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 6px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-deep);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--elev-3);
+  color: var(--text-primary);
+  pointer-events: none;
+  animation: uc-fade-in 0.14s ease-out;
+}
+
+.tooltip__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.tooltip__shortcut {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--input);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  white-space: nowrap;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Typography
 // ---------------------------------------------------------------------------------------------

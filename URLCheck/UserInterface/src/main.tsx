@@ -15,6 +15,7 @@ import App from "./App";
 import {ContextMenu} from "./components/ContextMenu";
 import {LocalizationProvider} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {ThemeRoot} from "./components/ThemeRoot";
+import {TooltipLayer} from "./components/TooltipLayer";
 import {PopupPage} from "./pages/PopupPage";
 import {SelectionButtonPage} from "./pages/SelectionButtonPage";
 
@@ -35,6 +36,9 @@ if (rootElement) {
                 <ThemeRoot>
                     {page}
                     <ContextMenu/>
+                    {/* The floating button's window is barely larger than the button, so a panel
+                        would be clipped there; it keeps the engine's own tooltip instead. */}
+                    {!hash.startsWith("#selection") && <TooltipLayer/>}
                 </ThemeRoot>
             </LocalizationProvider>
         </StrictMode>
