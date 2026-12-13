@@ -7,6 +7,7 @@ import {type LocalizationKey, Native, useLocale, useTranslation} from "@t2penbix
 import {clearHistory, listHistory} from "../api/history";
 import {showPopup} from "../api/system";
 
+/* `Card` already carries `.card`; the toolbar row's own layout is the only thing added here. */
 const ControlsCard = styled(Card)`
     display: flex;
     align-items: center;
@@ -15,72 +16,9 @@ const ControlsCard = styled(Card)`
     flex-wrap: wrap;
 `;
 
-const SearchWrapper = styled.div`
-    position: relative;
-    flex: 1;
+/* `.field` owns the icon position; the search box is the one that is also capped in width. */
+const SearchField = styled.div.attrs({className: "field"})`
     max-width: 400px;
-    display: flex;
-    align-items: center;
-
-    svg {
-        position: absolute;
-        left: 14px;
-        stroke: var(--text-secondary);
-    }
-`;
-
-const SearchInput = styled.input`
-    width: 100%;
-    padding: 10px 14px 10px 42px;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    background: var(--input);
-    color: var(--text-primary);
-    font-size: 0.9rem;
-    outline: none;
-    font-family: inherit;
-    transition: all 0.2s ease;
-
-    &:focus {
-        background: var(--input-focus);
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-    }
-
-    &::placeholder {
-        color: var(--text-muted);
-    }
-`;
-
-const DangerButton = styled.button`
-    padding: 10px 16px;
-    background: rgba(239, 68, 68, 0.15);
-    color: var(--danger);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    border-radius: 8px;
-    font-weight: 500;
-    font-size: 0.85rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s ease;
-
-    &:hover:not(:disabled) {
-        background: rgba(239, 68, 68, 0.25);
-        color: var(--danger);
-        border-color: rgba(239, 68, 68, 0.5);
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-`;
-
-const TableContainer = styled(Card)`
-    padding: 0;
-    overflow: hidden;
 `;
 
 const Table = styled.table`
@@ -107,10 +45,20 @@ const Table = styled.table`
         transition: background 0.2s ease, box-shadow 0.2s ease;
     }
 
-    /* Starting value for the accent bar so it slides in instead of popping. */
-
+    /* The first column is the timestamp: one step down from the URL. The box-shadow is the accent
+       bar's starting value, so the bar slides in on hover instead of popping. */
     td:first-child {
-        box-shadow: inset 0 0 0 0 rgba(96, 165, 250, 0);
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        box-shadow: inset 0 0 0 0 transparent;
+    }
+
+    /* The empty and loading states are one cell spanning both columns. Ordered after the rule above
+       because both selectors are equally specific. */
+    td[colspan] {
+        padding: 36px;
+        text-align: center;
+        color: var(--text-muted);
     }
 
     tr:last-child td {
@@ -118,47 +66,12 @@ const Table = styled.table`
     }
 
     tr:hover td {
-        background: rgba(59, 130, 246, 0.09);
+        background: var(--accent-faint);
     }
 
     tr:hover td:first-child {
         box-shadow: inset 3px 0 0 0 var(--link);
     }
-`;
-
-const UrlCell = styled.td`
-    word-break: break-all;
-`;
-
-const UrlLink = styled.button`
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    font-family: var(--font-mono);
-    color: var(--link);
-    text-align: left;
-    word-break: break-all;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    transition: color 0.15s ease;
-
-    &:hover {
-        color: var(--accent-soft);
-    }
-`;
-
-const ErrorBanner = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: rgba(239, 68, 68, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    color: var(--danger);
-    font-size: 0.85rem;
 `;
 
 /** Renders an epoch-milliseconds timestamp in the app's language (local time zone). */
@@ -249,30 +162,31 @@ export const HistoryPage: React.FC = () => {
     return (
         <PageContainer>
             {error && (
-                <ErrorBanner>
+                <div className="banner banner--danger">
                     <AlertTriangleIcon size={16}/>
                     <span>{t(error as LocalizationKey)}</span>
-                </ErrorBanner>
+                </div>
             )}
 
             <ControlsCard>
-                <SearchWrapper>
+                <SearchField>
                     <SearchIcon size={18}/>
-                    <SearchInput
+                    <input
+                        className="input input--icon"
                         type="text"
                         placeholder={t("history.search_placeholder")}
                         value={keyword}
                         onChange={(e) => setKeyword(e.target.value)}
                     />
-                </SearchWrapper>
+                </SearchField>
 
-                <DangerButton onClick={handleClearHistory} disabled={history.length === 0}>
+                <button className="btn btn--danger" onClick={handleClearHistory} disabled={history.length === 0}>
                     <TrashIcon size={15}/>
                     <span>{t("history.clear_all")}</span>
-                </DangerButton>
+                </button>
             </ControlsCard>
 
-            <TableContainer>
+            <Card className="card--flush">
                 <Table>
                     <thead>
                     <tr>
@@ -284,29 +198,30 @@ export const HistoryPage: React.FC = () => {
                     {filteredHistory.length > 0 ? (
                         filteredHistory.map((item) => (
                             <tr key={item.id} data-history-url={item.url}>
-                                <td style={{color: "var(--text-secondary)", fontSize: "0.85rem"}}>
+                                <td>
                                     {formatTimestamp(item.timestamp, locale)}
                                 </td>
-                                <UrlCell>
-                                    <UrlLink
+                                <td className="break-all">
+                                    <button
+                                        className="link-button link-button--mono"
                                         onClick={() => handleOpen(item.url)}
                                         title={t("history.open_tooltip")}
                                     >
                                         {item.url}
-                                    </UrlLink>
-                                </UrlCell>
+                                    </button>
+                                </td>
                             </tr>
                         ))
                     ) : (
                         <tr>
-                            <td colSpan={2} style={{textAlign: "center", padding: "36px", color: "var(--text-muted)"}}>
+                            <td colSpan={2}>
                                 {loading ? t("history.loading") : t("history.empty")}
                             </td>
                         </tr>
                     )}
                     </tbody>
                 </Table>
-            </TableContainer>
+            </Card>
         </PageContainer>
     );
 };

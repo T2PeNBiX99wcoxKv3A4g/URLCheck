@@ -422,13 +422,13 @@ export const ScriptsPage: React.FC = () => {
                 <ListPane>
                     <ListHeader>
                         <span>{t("tabs.scripts.label")}</span>
-                        <Count>{scripts.length}</Count>
+                        <span className="badge">{scripts.length}</span>
                         <Spacer/>
                         <Folder title={directory}>{directory.split(/[\\/]/).pop()}</Folder>
                     </ListHeader>
 
                     <List>
-                        {scripts.length === 0 && <Empty>{t("scripts.empty")}</Empty>}
+                        {scripts.length === 0 && <p className="empty empty--compact">{t("scripts.empty")}</p>}
 
                         {scripts.map((script) => (
                             <ListItem
@@ -510,8 +510,9 @@ export const ScriptsPage: React.FC = () => {
                             </DockStack>
                         ) : (
                             <DockStack>
-                                <DraftInput
+                                <input
                                     autoFocus
+                                    className="input input--sm input--mono"
                                     onChange={(event) => setDraft(event.target.value)}
                                     onKeyDown={(event) => {
                                         if (event.key === "Enter") submit();
@@ -564,7 +565,7 @@ export const ScriptsPage: React.FC = () => {
                                             <AlertTriangleIcon size={14}/>
                                         </Gone>
                                     )}
-                                    {dirty && <Dirty title={t("settings.unsaved")}/>}
+                                    {dirty && <span className="dot dot--sm dot--warn" title={t("settings.unsaved")}/>}
                                     <GhostButton
                                         disabled={busy}
                                         onClick={startRename}
@@ -645,10 +646,10 @@ export const ScriptsPage: React.FC = () => {
                                 <CodeEditor onChange={setContent} value={content}/>
                             </>
                         ) : (
-                            <Placeholder>
+                            <div className="empty empty--fill">
                                 <CodeIcon size={30}/>
                                 <span>{t("scripts.no_script")}</span>
-                            </Placeholder>
+                            </div>
                         )}
                     </EditorCard>
 
@@ -661,12 +662,12 @@ export const ScriptsPage: React.FC = () => {
                         </LogHeader>
 
                         <LogBody ref={logBody}>
-                            {logs.length === 0 && <Empty>{t("scripts.logs_empty")}</Empty>}
+                            {logs.length === 0 && <p className="empty empty--compact">{t("scripts.logs_empty")}</p>}
                             {logs.map((entry, index) => (
                                 <LogLine $error={entry.level === "error"} key={`${entry.time}-${index}`}>
                                     <time>{entry.time}</time>
                                     <ScriptName>{entry.script}</ScriptName>
-                                    <span>{entry.message}</span>
+                                    <span className="wrap-anywhere">{entry.message}</span>
                                 </LogLine>
                             ))}
                         </LogBody>
@@ -690,16 +691,13 @@ const Workspace = styled.div`
     min-height: 0;
 `;
 
-const ListPane = styled.section`
+/** The card surface and its flush padding are `.card`; only the fixed width and stacking are local. */
+const ListPane = styled.section.attrs({className: "card card--flush card--static"})`
     position: relative;
     display: flex;
     flex-direction: column;
     width: 280px;
     flex-shrink: 0;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--panel);
-    overflow: hidden;
 `;
 
 const ListHeader = styled.div`
@@ -716,28 +714,17 @@ const ListHeader = styled.div`
     flex-shrink: 0;
 `;
 
-const Count = styled.span`
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: var(--border);
-    font-size: 0.7rem;
-    color: var(--text-secondary);
-`;
-
 const Spacer = styled.div`
     flex: 1;
 `;
 
-const Folder = styled.span`
+const Folder = styled.span.attrs({className: "truncate"})`
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 400;
     text-transform: none;
     letter-spacing: 0;
     color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     max-width: 110px;
 `;
 
@@ -759,7 +746,7 @@ const List = styled.div`
 
     &::-webkit-scrollbar-thumb {
         background: var(--scrollbar-hover);
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
     }
 
     &::-webkit-scrollbar-thumb:hover {
@@ -767,32 +754,14 @@ const List = styled.div`
     }
 `;
 
-const ListItem = styled.button<{ $active: boolean }>`
-    display: flex;
-    align-items: center;
+/** The row look, the active wash and the hover are `.nav-item`; only the row geometry is local. */
+const ListItem = styled.button.attrs<{ $active: boolean }>((props) => ({
+    className: props.$active ? "nav-item is-active" : "nav-item",
+}))`
     justify-content: space-between;
     gap: 8px;
     padding: 9px 12px;
-    border: 1px solid ${(props) => (props.$active ? "rgba(99, 102, 241, 0.35)" : "transparent")};
-    border-radius: 8px;
-    background: ${(props) => (props.$active ? "rgba(59, 130, 246, 0.15)" : "transparent")};
-    color: ${(props) => (props.$active ? "var(--accent-soft)" : "var(--text-secondary)")};
-    font: inherit;
-    font-size: 0.85rem;
-    text-align: left;
-    cursor: pointer;
     overflow: hidden;
-
-    span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    &:hover {
-        background: var(--border-faint);
-        color: var(--text-primary);
-    }
 `;
 
 const Problem = styled.span`
@@ -803,12 +772,9 @@ const Problem = styled.span`
 `;
 
 /** The script name takes the room the version and the icon do not need. */
-const NameText = styled.span`
+const NameText = styled.span.attrs({className: "truncate"})`
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 `;
 
 const Version = styled.span`
@@ -818,25 +784,20 @@ const Version = styled.span`
     color: var(--text-muted);
 `;
 
-const UpdateDot = styled.span<{ $changed?: boolean }>`
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: ${(props) => (props.$changed ? "var(--warning)" : "var(--success)")};
-`;
+const UpdateDot = styled.span.attrs<{ $changed?: boolean }>((props) => ({
+    className: props.$changed ? "dot dot--sm dot--warn" : "dot dot--sm dot--ok",
+}))``;
 
-const Dock = styled.div`
+/** Floats over the list, so it keeps the strong glass surface and its own offset and elevation. */
+const Dock = styled.div.attrs({className: "glass--strong"})`
     position: absolute;
     left: 10px;
     right: 10px;
     bottom: 10px;
     padding: 10px;
     border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    background: var(--panel-strong);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 12px 28px var(--shadow);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--elev-3);
 `;
 
 const DockStack = styled.div`
@@ -859,15 +820,12 @@ const Main = styled.div`
     min-height: 0;
 `;
 
-const EditorCard = styled.section`
+/** Same card surface as the list pane; the editor owns the leftover height. */
+const EditorCard = styled.section.attrs({className: "card card--flush card--static"})`
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--panel);
-    overflow: hidden;
 `;
 
 const EditorHeader = styled.div`
@@ -880,45 +838,22 @@ const EditorHeader = styled.div`
     flex-shrink: 0;
 `;
 
-const Name = styled.strong`
+const Name = styled.strong.attrs({className: "truncate"})`
     flex: 1;
     font-size: 0.85rem;
     color: var(--text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 `;
 
-const RenameInput = styled.input`
+const RenameInput = styled.input.attrs({className: "input input--sm input--mono"})`
     flex: 1;
     min-width: 0;
-    padding: 4px 8px;
-    border-radius: 6px;
-    border: 1px solid rgba(99, 102, 241, 0.6);
-    background: var(--surface);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
     font-size: 0.82rem;
-
-    &:focus {
-        outline: none;
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-    }
 `;
 
 const Gone = styled.span`
     display: grid;
     place-items: center;
     color: var(--warning);
-    flex-shrink: 0;
-`;
-
-const Dirty = styled.span`
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--warning);
     flex-shrink: 0;
 `;
 
@@ -930,25 +865,10 @@ const TestBar = styled.div`
     flex-shrink: 0;
 `;
 
-const TestInput = styled.input`
+const TestInput = styled.input.attrs({className: "input input--sm input--mono"})`
     flex: 1;
     min-width: 0;
-    padding: 7px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
     font-size: 0.78rem;
-
-    &:focus {
-        outline: none;
-        border-color: rgba(99, 102, 241, 0.6);
-    }
-
-    &::placeholder {
-        color: var(--text-muted);
-    }
 `;
 
 const TestOutput = styled.div<{ $error: boolean }>`
@@ -960,7 +880,7 @@ const TestOutput = styled.div<{ $error: boolean }>`
     overflow-y: auto;
     flex-shrink: 0;
     border-bottom: 1px solid var(--border);
-    background: ${(props) => (props.$error ? "rgba(239, 68, 68, 0.1)" : "var(--surface-dim)")};
+    background: ${(props) => (props.$error ? "var(--danger-faint)" : "var(--surface-dim)")};
     font-family: var(--font-mono);
     font-size: 0.75rem;
 `;
@@ -976,65 +896,19 @@ const ResultLabel = styled.span`
     flex-shrink: 0;
 `;
 
-const ResultUrl = styled.span<{ $error?: boolean }>`
+const ResultUrl = styled.span.attrs({className: "wrap-anywhere"})<{ $error?: boolean }>`
     color: ${(props) => (props.$error ? "var(--danger)" : "var(--accent-soft)")};
-    overflow-wrap: anywhere;
 `;
 
-const Placeholder = styled.div`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    flex: 1;
-    padding: 32px;
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    text-align: center;
-`;
-
-const Banner = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: rgba(239, 68, 68, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    color: var(--danger);
-    font-size: 0.85rem;
+const Banner = styled.div.attrs({className: "banner banner--danger"})`
     flex-shrink: 0;
 `;
 
-const DraftInput = styled.input`
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-
-    &:focus {
-        outline: none;
-        border-color: rgba(99, 102, 241, 0.6);
-    }
-
-    &::placeholder {
-        color: var(--text-muted);
-    }
-`;
-
-const Logs = styled.section`
+/** Same card surface as the editor, sized by its own log body. */
+const Logs = styled.section.attrs({className: "card card--flush card--static"})`
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--panel);
-    overflow: hidden;
 `;
 
 const LogHeader = styled.div`
@@ -1059,7 +933,10 @@ const LogBody = styled.div`
     font-size: 0.76rem;
 `;
 
-const ScriptName = styled.span``;
+const ScriptName = styled.span`
+    flex-shrink: 0;
+    color: var(--accent-soft);
+`;
 
 const LogLine = styled.div<{ $error: boolean }>`
     display: flex;
@@ -1071,71 +948,22 @@ const LogLine = styled.div<{ $error: boolean }>`
         color: var(--text-muted);
         flex-shrink: 0;
     }
-
-    ${ScriptName} {
-        color: var(--accent-soft);
-        flex-shrink: 0;
-    }
-
-    span {
-        overflow-wrap: anywhere;
-    }
 `;
 
-const Empty = styled.p`
-    padding: 16px;
-    color: var(--text-muted);
-    font-size: 0.82rem;
-`;
-
-const PrimaryButton = styled.button`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 9px 14px;
-    border-radius: 8px;
-    border: 1px solid rgba(99, 102, 241, 0.45);
-    background: rgba(59, 130, 246, 0.18);
+/** The soft accent action of the dock and the test bar, not the gradient primary. */
+const PrimaryButton = styled.button.attrs({className: "btn"})`
+    border-color: var(--brand-soft);
+    background: var(--accent-wash);
     color: var(--accent-soft);
-    font: inherit;
-    font-size: 0.85rem;
     font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
 
     &:hover:not(:disabled) {
-        background: rgba(59, 130, 246, 0.3);
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
+        background: var(--accent-wash-strong);
     }
 `;
 
-const GhostButton = styled.button`
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+const GhostButton = styled.button.attrs({className: "btn btn--ghost"})`
     padding: 7px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        color: var(--text-primary);
-        border-color: var(--border-hover);
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
 `;
 
 /** The two secondary actions in the dock share the row evenly. */
@@ -1143,11 +971,10 @@ const DockGhostButton = styled(GhostButton)`
     flex: 1;
 `;
 
-const DangerButton = styled(GhostButton)<{ $armed: boolean }>`
+const DangerButton = styled(GhostButton).attrs<{ $armed: boolean }>((props) => ({
+    className: props.$armed ? "btn btn--danger is-armed" : "btn btn--danger",
+}))`
     display: grid;
     place-items: center;
     min-width: 34px;
-    color: ${(props) => (props.$armed ? "var(--danger)" : "var(--text-secondary)")};
-    border-color: ${(props) => (props.$armed ? "rgba(239, 68, 68, 0.6)" : "var(--border-strong)")};
-    background: ${(props) => (props.$armed ? "rgba(239, 68, 68, 0.18)" : "transparent")};
 `;

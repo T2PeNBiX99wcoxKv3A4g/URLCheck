@@ -1,83 +1,48 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
-import styled, {keyframes} from "styled-components";
+import styled from "styled-components";
 
 export interface DropdownOption {
     value: string;
     label: string;
 }
 
-const menuUp = keyframes`
-    from {
-        opacity: 0;
-        transform: translateY(6px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+/** Where the menu sits relative to its anchor. The surface itself is the shared `.menu` class. */
+const MenuSurface = styled.div<{ $up?: boolean; $stretch?: boolean }>`
+    position: absolute;
+    ${(props) => (props.$up ? "bottom: calc(100% + 6px);" : "top: calc(100% + 5px);")}
+    left: 0;
+    ${(props) => (props.$stretch ? "right: 0;" : "")}
+    max-height: 260px;
+    overflow-y: auto;
+    z-index: 30;
 `;
 
-const menuDown = keyframes`
-    from {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-`;
+type MenuProps = React.ComponentProps<"div"> & { $up?: boolean; $stretch?: boolean };
 
 /**
  * The shared dropdown surface. Every menu in the app uses it, so they all match the popup's
  * "choose browser" list: same radius, same colours, same open animation. Callers position it by
  * placing it inside a `position: relative` element.
  */
-export const DropdownMenu = styled.div<{ $up?: boolean; $stretch?: boolean }>`
-    position: absolute;
-    ${(props) => (props.$up ? "bottom: calc(100% + 6px);" : "top: calc(100% + 5px);")}
-    left: 0;
-    ${(props) => (props.$stretch ? "right: 0;" : "min-width: 200px;")}
-    max-height: 260px;
-    overflow-y: auto;
-    padding: 5px;
-    border-radius: 10px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-secondary);
-    box-shadow: 0 12px 32px var(--shadow);
-    z-index: 30;
-    transform-origin: ${(props) => (props.$up ? "bottom" : "top")};
-    animation: ${(props) => (props.$up ? menuUp : menuDown)} 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-`;
+export const DropdownMenu: React.FC<MenuProps> = ({$up, $stretch, className, ...rest}) => (
+    <MenuSurface
+        $up={$up}
+        $stretch={$stretch}
+        className={["menu", $up ? "menu--up" : "menu--down", className].filter(Boolean).join(" ")}
+        {...rest}
+    />
+);
 
-export const DropdownItem = styled.button<{ $active?: boolean; $mono?: boolean }>`
-    display: block;
-    width: 100%;
-    text-align: left;
-    padding: 7px 9px;
-    border: none;
-    border-radius: 6px;
-    background: ${(props) => (props.$active ? "rgba(59, 130, 246, 0.2)" : "transparent")};
-    color: ${(props) => (props.$active ? "#ffffff" : "var(--text-strong)")};
-    font-size: ${(props) => (props.$mono ? "0.72rem" : "0.8rem")};
-    font-family: ${(props) => (props.$mono ? "var(--font-mono)" : "inherit")};
-    cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease;
+type ItemProps = React.ComponentProps<"button"> & { $active?: boolean; $mono?: boolean };
 
-    &:hover {
-        background: rgba(59, 130, 246, 0.18);
-        color: #ffffff;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-`;
+export const DropdownItem: React.FC<ItemProps> = ({$active, $mono, className, ...rest}) => (
+    <button
+        className={["menu-item", $active && "is-active", $mono && "menu-item--mono", className]
+            .filter(Boolean).join(" ")}
+        {...rest}
+    />
+);
 
 const Root = styled.div`
     position: relative;
@@ -123,7 +88,7 @@ const Trigger = styled.button<{ $variant: "compact" | "form" }>`
     gap: 8px;
     cursor: pointer;
     outline: none;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease;
+    transition: var(--transition-control);
 
     ${(props) =>
             props.$variant === "compact"
@@ -131,7 +96,7 @@ const Trigger = styled.button<{ $variant: "compact" | "form" }>`
         height: 30px;
         max-width: 170px;
         padding: 0 8px;
-        border-radius: 7px;
+        border-radius: var(--radius-md);
         border: 1px solid var(--border-soft);
         background: var(--border-faint);
         color: var(--text-soft);
@@ -141,7 +106,7 @@ const Trigger = styled.button<{ $variant: "compact" | "form" }>`
                     : `
         min-width: 200px;
         padding: 8px 12px;
-        border-radius: 8px;
+        border-radius: var(--radius-md);
         border: 1px solid var(--border-strong);
         background: var(--input);
         color: var(--text-primary);
@@ -155,29 +120,30 @@ const Trigger = styled.button<{ $variant: "compact" | "form" }>`
     }
 
     &:focus-visible {
-        border-color: #3b82f6;
-        ${(props) => (props.$variant === "form" ? "box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);" : "")}
+        border-color: var(--accent);
+        ${(props) => (props.$variant === "form" ? "box-shadow: 0 0 0 3px var(--accent-ring);" : "")}
     }
 
     &:disabled {
-        opacity: 0.5;
+        opacity: var(--disabled-opacity);
         cursor: not-allowed;
     }
 `;
 
-const Label = styled.span`
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-`;
+const Label = styled.span.attrs({className: "truncate"})``;
 
-export const Caret = styled.span<{ $open: boolean }>`
+/** The rotating arrow of a trigger; the rotation is the only thing it does. */
+const CaretGlyph = styled.span<{ $open: boolean }>`
     flex-shrink: 0;
     font-size: 0.7em;
     opacity: 0.75;
-    transition: transform 0.18s ease;
+    transition: transform 0.18s var(--ease-out);
     transform: rotate(${(props) => (props.$open ? "180deg" : "0")});
 `;
+
+export const Caret: React.FC<React.ComponentProps<"span"> & { $open: boolean }> = ({$open, ...rest}) => (
+    <CaretGlyph $open={$open} {...rest}/>
+);
 
 interface DropdownProps {
     value: string;

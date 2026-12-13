@@ -7,50 +7,10 @@ import {useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
  * The open-source notices, shown as a floating panel from the settings: the projects are listed on
  * the left and the selected licence fills the right, because the texts are long.
  */
-const Backdrop = styled.div`
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: var(--surface-deep);
-    backdrop-filter: blur(3px);
-    animation: attributionFade 0.16s ease;
-
-    @keyframes attributionFade {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-`;
-
-const Panel = styled.div`
-    display: flex;
-    flex-direction: column;
+/* `.dialog` carries the frame and the open animation; only the size belongs to this panel. */
+const Panel = styled.div.attrs({className: "dialog"})`
     width: min(920px, 100%);
     max-height: min(680px, 100%);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    background: var(--surface-deep);
-    box-shadow: 0 30px 80px var(--shadow);
-    overflow: hidden;
-    animation: attributionIn 0.18s ease;
-
-    @keyframes attributionIn {
-        from {
-            opacity: 0;
-            transform: translateY(8px);
-        }
-        to {
-            opacity: 1;
-            transform: none;
-        }
-    }
 `;
 
 const Header = styled.header`
@@ -63,38 +23,15 @@ const Header = styled.header`
     border-bottom: 1px solid var(--border);
 `;
 
-const Title = styled.h2`
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text-primary);
-`;
-
-const Intro = styled.p`
-    margin: 6px 0 0;
+const Intro = styled.p.attrs({className: "page-subtitle"})`
+    margin-top: 6px;
     max-width: 620px;
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--text-secondary);
 `;
 
-const CloseButton = styled.button`
+const CloseButton = styled.button.attrs({className: "btn btn--icon is-danger"})`
     width: 30px;
     height: 30px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--border-faint);
-    color: var(--text-soft);
-    font-size: 0.85rem;
-    cursor: pointer;
     flex-shrink: 0;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-    &:hover {
-        background: rgba(239, 68, 68, 0.15);
-        border-color: rgba(239, 68, 68, 0.35);
-        color: var(--danger);
-    }
 `;
 
 const Body = styled.div`
@@ -125,25 +62,13 @@ const Sidebar = styled.nav`
     }
 `;
 
-const Item = styled.button<{ $active: boolean }>`
-    display: flex;
+/* The shared row look, plus this list's own two-line layout: a name above its version. */
+const Item = styled.button.attrs<{ $active: boolean }>((props) => ({
+    className: props.$active ? "nav-item is-active" : "nav-item",
+}))`
     flex-direction: column;
+    align-items: flex-start;
     gap: 2px;
-    width: 100%;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 8px;
-    background: ${(props) => (props.$active ? "rgba(59, 130, 246, 0.16)" : "transparent")};
-    color: ${(props) => (props.$active ? "var(--text-primary)" : "var(--text-soft)")};
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-
-    &:hover {
-        background: ${(props) => (props.$active ? "rgba(59, 130, 246, 0.2)" : "var(--border-faint)")};
-        color: var(--text-primary);
-    }
 `;
 
 const ItemName = styled.span`
@@ -152,10 +77,8 @@ const ItemName = styled.span`
     word-break: break-word;
 `;
 
-const Meta = styled.span`
-    font-family: var(--font-mono);
+const Meta = styled.span.attrs({className: "caption caption--mono"})`
     font-size: 0.7rem;
-    color: var(--text-muted);
 `;
 
 const Article = styled.article`
@@ -209,11 +132,11 @@ export const AttributionPage: React.FC<{ onClose: () => void }> = ({onClose}) =>
     }, [onClose]);
 
     return (
-        <Backdrop onClick={onClose}>
+        <div className="overlay overlay--top" onClick={onClose}>
             <Panel onClick={(event) => event.stopPropagation()}>
                 <Header>
                     <div>
-                        <Title>{t("attribution.title")}</Title>
+                        <h2 className="page-title">{t("attribution.title")}</h2>
                         <Intro>{t("attribution.description", {count: ATTRIBUTIONS.length})}</Intro>
                     </div>
                     <CloseButton type="button" onClick={onClose} title={t("attribution.close")}>
@@ -245,6 +168,6 @@ export const AttributionPage: React.FC<{ onClose: () => void }> = ({onClose}) =>
                     </Article>
                 </Body>
             </Panel>
-        </Backdrop>
+        </div>
     );
 };

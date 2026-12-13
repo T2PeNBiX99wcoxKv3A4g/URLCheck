@@ -128,14 +128,14 @@ const theme = EditorView.theme({
     ".cm-activeLine": {backgroundColor: "var(--border-faint)"},
     ".cm-cursor, .cm-dropCursor": {borderLeftColor: "var(--accent-soft)"},
     ".cm-selectionBackground, .cm-content ::selection": {
-        backgroundColor: "rgba(96, 165, 250, 0.3)",
+        backgroundColor: "var(--accent-line)",
     },
     ".cm-searchMatch": {
         backgroundColor: "rgba(250, 204, 21, 0.25)",
         outline: "1px solid rgba(250, 204, 21, 0.4)",
     },
     ".cm-searchMatch.cm-searchMatch-selected": {backgroundColor: "rgba(250, 204, 21, 0.5)"},
-    ".cm-selectionMatch": {backgroundColor: "rgba(96, 165, 250, 0.18)"},
+    ".cm-selectionMatch": {backgroundColor: "var(--accent-wash)"},
     ".cm-matchingBracket, .cm-nonmatchingBracket": {
         backgroundColor: "rgba(148, 163, 184, 0.25)",
         outline: "none",
@@ -149,14 +149,14 @@ const theme = EditorView.theme({
         backgroundColor: "var(--surface)",
         color: "var(--text-primary)",
         border: "1px solid var(--border-hover)",
-        borderRadius: "6px",
+        borderRadius: "var(--radius-sm)",
         padding: "3px 6px",
     },
     ".cm-panel.cm-search button": {
         backgroundColor: "var(--border)",
         color: "var(--text-primary)",
         border: "1px solid var(--border-strong)",
-        borderRadius: "6px",
+        borderRadius: "var(--radius-sm)",
         padding: "2px 8px",
         cursor: "pointer",
     },

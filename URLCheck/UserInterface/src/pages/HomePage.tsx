@@ -6,96 +6,15 @@ import {PageContainer, StackCard} from "../components/Layout";
 import {useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {useNavigate} from "../navigation";
 
-const Title = styled.h3`
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text-primary);
+const Title = styled.h3.attrs({className: "page-title"})`
     display: flex;
     align-items: center;
     gap: 8px;
-`;
-
-const Description = styled.p`
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
 `;
 
 const InputForm = styled.form`
     display: flex;
     gap: 12px;
-`;
-
-const InputWrapper = styled.div`
-    position: relative;
-    flex: 1;
-    display: flex;
-    align-items: center;
-
-    svg {
-        position: absolute;
-        left: 16px;
-        stroke: var(--text-secondary);
-    }
-`;
-
-const StyledInput = styled.input`
-    width: 100%;
-    padding: 14px 16px 14px 48px;
-    font-size: 0.95rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    background: var(--input);
-    color: var(--text-primary);
-    outline: none;
-    font-family: inherit;
-    transition: all 0.2s ease;
-
-    &:focus {
-        background: var(--input-focus);
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-    }
-
-    &::placeholder {
-        color: var(--text-muted);
-    }
-`;
-
-const PrimaryButton = styled.button`
-    padding: 0 24px;
-    height: 50px;
-    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-    transition: all 0.2s ease;
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
-
-    /* Gradients cannot be interpolated, so the hover motion lives in the glow and lift. */
-
-    &:hover:not(:disabled) {
-        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
-        box-shadow: 0 0 28px rgba(99, 102, 241, 0.55);
-        transform: translateY(-1px);
-    }
-
-    &:active:not(:disabled) {
-        transform: translateY(0);
-    }
-
-    &:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-        box-shadow: none;
-    }
 `;
 
 const Presets = styled.div`
@@ -109,46 +28,6 @@ const PresetLabel = styled.span`
     font-size: 0.8rem;
     color: var(--text-secondary);
     font-weight: 500;
-`;
-
-const PresetChip = styled.button`
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: all 0.15s ease;
-
-    &:hover {
-        background: var(--hover);
-        color: var(--text-primary);
-        border-color: rgba(99, 102, 241, 0.35);
-    }
-`;
-
-const Banner = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 20px;
-    border-radius: 12px;
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    background: rgba(245, 158, 11, 0.12);
-    color: var(--warning);
-    transition: border-color 0.25s ease, background 0.25s ease;
-
-    &:hover {
-        border-color: rgba(245, 158, 11, 0.5);
-        background: rgba(245, 158, 11, 0.16);
-    }
-
-    @media (max-width: 640px) {
-        flex-direction: column;
-        align-items: flex-start;
-    }
 `;
 
 const BannerText = styled.div`
@@ -171,13 +50,14 @@ const BannerBody = styled.span`
     line-height: 1.55;
 `;
 
+/* The one amber action in the interface, so it stays local rather than joining the button set. */
 const BannerButton = styled.button`
     flex-shrink: 0;
     padding: 10px 18px;
-    border-radius: 8px;
     border: none;
-    background: linear-gradient(135deg, #f59e0b 0%, #f59e0b 100%);
-    color: #1f2937;
+    border-radius: var(--radius-md);
+    background: var(--warning-strong);
+    color: var(--text-on-warning);
     font-weight: 700;
     font-size: 0.85rem;
     cursor: pointer;
@@ -229,7 +109,7 @@ export const HomePage: React.FC = () => {
     return (
         <PageContainer $maxWidth={820}>
             {!isDefault && (
-                <Banner>
+                <div className="banner banner--warning banner--lg">
                     <BannerText>
                         <BannerTitle>
                             <AlertTriangleIcon size={16}/>
@@ -240,7 +120,7 @@ export const HomePage: React.FC = () => {
                         </BannerBody>
                     </BannerText>
                     <BannerButton onClick={() => navigate("settings")}>{t("home.open_settings")}</BannerButton>
-                </Banner>
+                </div>
             )}
 
             <StackCard>
@@ -248,36 +128,38 @@ export const HomePage: React.FC = () => {
                     <LinkIcon size={18}/>
                     <span>{t("home.open_title")}</span>
                 </Title>
-                <Description>
+                <p className="page-subtitle">
                     {t("home.open_description")}
-                </Description>
+                </p>
 
                 <InputForm onSubmit={handleSubmit}>
-                    <InputWrapper>
+                    <div className="field">
                         <SearchIcon size={20}/>
-                        <StyledInput
+                        <input
+                            className="input input--lg input--icon"
                             type="text"
                             placeholder="https://example.com/path?key=value"
                             value={url}
                             onChange={(e) => setUrl(e.target.value)}
                         />
-                    </InputWrapper>
-                    <PrimaryButton type="submit" disabled={busy}>
+                    </div>
+                    <button className="btn btn--primary btn--lg" type="submit" disabled={busy}>
                         <ShieldCheckIcon size={18}/>
                         <span>{t("home.open")}</span>
-                    </PrimaryButton>
+                    </button>
                 </InputForm>
 
                 <Presets>
                     <PresetLabel>{t("home.samples")}</PresetLabel>
                     {SAMPLE_URLS.map((sample) => (
-                        <PresetChip
+                        <button
+                            className="chip"
                             key={sample}
                             type="button"
                             onClick={() => setUrl(sample)}
                         >
                             {sample}
-                        </PresetChip>
+                        </button>
                     ))}
                 </Presets>
             </StackCard>

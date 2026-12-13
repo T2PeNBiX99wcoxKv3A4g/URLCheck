@@ -1,58 +1,33 @@
-import styled from "styled-components";
+import React from "react";
 
 /**
- * Shared page shell used by every full-page view. It fades in whenever a page mounts, which is
- * exactly when the tab changes, so switching tabs gets a transition for free.
+ * Shared page shell used by every full-page view. The look, the stacking and the entry animation all
+ * come from `.page` in globals.scss; only the optional width cap is this component's own business.
  */
-export const PageContainer = styled.div<{ $maxWidth?: number }>`
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    animation: pageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+export const PageContainer: React.FC<React.ComponentProps<"div"> & { $maxWidth?: number }> = ({
+    $maxWidth,
+    className,
+    style,
+    ...rest
+}) => (
+    <div
+        className={className ? `page ${className}` : "page"}
+        style={$maxWidth ? {...style, maxWidth: $maxWidth} : style}
+        {...rest}
+    />
+);
 
-    @keyframes pageEnter {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    ${(props) => (props.$maxWidth ? `max-width: ${props.$maxWidth}px;` : "")}
-`;
-
-/** Shared card surface. Hover only lifts the border and shadow, never the layout. */
-export const Card = styled.div`
-    background: var(--panel);
-    backdrop-filter: blur(16px);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 4px 12px var(--shadow);
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-
-    &:hover {
-        border-color: var(--border-hover);
-        box-shadow: 0 8px 24px var(--shadow);
-    }
-`;
+/** Shared card surface; the border, the elevation and the hover lift are the `.card` class. */
+export const Card: React.FC<React.ComponentProps<"div">> = ({className, ...rest}) => (
+    <div className={className ? `card ${className}` : "card"} {...rest}/>
+);
 
 /** A card that stacks its children vertically. */
-export const StackCard = styled(Card)`
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-`;
+export const StackCard: React.FC<React.ComponentProps<"div">> = ({className, ...rest}) => (
+    <div className={className ? `card card--stack ${className}` : "card card--stack"} {...rest}/>
+);
 
 /** Card section heading. */
-export const SectionTitle = styled.h3`
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 12px;
-    margin-bottom: 4px;
-`;
+export const SectionTitle: React.FC<React.ComponentProps<"h3">> = ({className, ...rest}) => (
+    <h3 className={className ? `section-title ${className}` : "section-title"} {...rest}/>
+);

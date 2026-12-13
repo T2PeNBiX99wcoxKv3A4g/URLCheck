@@ -56,13 +56,12 @@ export const TitleBar: React.FC = () => {
     );
 };
 
-const Bar = styled.header`
+/** The dense chrome fill is `.glass--strong`; the 40px strip and its border are local. */
+const Bar = styled.header.attrs({className: "glass--strong"})`
     display: flex;
     align-items: stretch;
     height: 40px;
     flex-shrink: 0;
-    background: var(--panel-strong);
-    backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
     user-select: none;
     -webkit-user-select: none;
@@ -76,15 +75,13 @@ const Brand = styled.div`
     flex-shrink: 0;
 `;
 
-const Mark = styled.span`
+/** The app mark: the shared brand fill and glow, with the 24px tile geometry local. */
+const Mark = styled.span.attrs({className: "brand-fill brand-glow"})`
     display: grid;
     place-items: center;
     width: 24px;
     height: 24px;
-    border-radius: 7px;
-    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
-    color: #ffffff;
-    box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+    border-radius: var(--radius-md);
 `;
 
 const Name = styled.strong`
@@ -94,9 +91,8 @@ const Name = styled.strong`
     color: var(--text-primary);
 `;
 
-const Tagline = styled.span`
+const Tagline = styled.span.attrs({className: "caption"})`
     font-size: 0.7rem;
-    color: var(--text-muted);
 
     /* The first thing to go when the window gets narrow. */
     @media (max-width: 640px) {
@@ -114,6 +110,10 @@ const Controls = styled.div`
     flex-shrink: 0;
 `;
 
+/**
+ * A window button is not a `.btn`: it fills the strip height at 46px and is a glyph cell, so its
+ * geometry stays here.
+ */
 const ControlButton = styled.button`
     display: grid;
     place-items: center;
@@ -139,14 +139,15 @@ const ControlButton = styled.button`
     }
 
     &:focus-visible {
-        outline: 2px solid rgba(59, 130, 246, 0.6);
+        outline: 2px solid var(--accent-outline);
         outline-offset: -2px;
     }
 `;
 
+/** The OS close colour is not part of the palette; only the glyph colour follows the theme. */
 const CloseButton = styled(ControlButton)`
     &:hover {
         background: #e81123;
-        color: #ffffff;
+        color: var(--text-on-accent);
     }
 `;

@@ -17,37 +17,13 @@ interface MenuState {
     editable: HTMLElement | null;
 }
 
-const Menu = styled.div`
+/** The menu surface and its rows are the shared classes; only where it floats is local. */
+const Menu = styled.div.attrs({className: "menu menu--blurred"})`
     position: fixed;
     z-index: 2000;
-    min-width: 200px;
-    padding: 4px;
-    border-radius: 10px;
-    border: 1px solid var(--border-strong);
-    background: var(--input-focus);
-    box-shadow: 0 16px 40px var(--shadow);
-    backdrop-filter: blur(12px);
 `;
 
-const Item = styled.button`
-    display: block;
-    width: 100%;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 7px;
-    background: none;
-    color: var(--text-strong);
-    font-size: 0.85rem;
-    text-align: left;
-    cursor: pointer;
-    font-family: inherit;
-
-    &:hover {
-        background: rgba(59, 130, 246, 0.18);
-        color: var(--text-primary);
-    }
-`;
-
+/** A one-off confirmation pill; nothing else in the app has this shape. */
 const Toast = styled.div`
     position: fixed;
     left: 50%;
@@ -55,8 +31,8 @@ const Toast = styled.div`
     z-index: 2001;
     transform: translateX(-50%);
     padding: 8px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(16, 185, 129, 0.3);
+    border: 1px solid var(--success-line);
+    border-radius: var(--radius-pill);
     background: var(--success-surface);
     color: var(--success);
     font-size: 0.8rem;
@@ -207,24 +183,24 @@ export const ContextMenu: React.FC = () => {
             {menu && (
                 <Menu style={{left: menu.x, top: menu.y}}>
                     {menu.selection && (
-                        <Item type="button" onClick={() => copy(menu.selection)}>
+                        <button type="button" className="menu-item" onClick={() => copy(menu.selection)}>
                             {t("popup.copy")}
-                        </Item>
+                        </button>
                     )}
                     {menu.url && (
-                        <Item type="button" onClick={() => copy(menu.url!)}>
+                        <button type="button" className="menu-item" onClick={() => copy(menu.url!)}>
                             {t("context.copy_url")}
-                        </Item>
+                        </button>
                     )}
                     {menu.editable && (
-                        <Item type="button" onClick={() => paste(menu.editable!)}>
+                        <button type="button" className="menu-item" onClick={() => paste(menu.editable!)}>
                             {t("context.paste")}
-                        </Item>
+                        </button>
                     )}
                     {menu.url && (
-                        <Item type="button" onClick={() => addRedirect(menu.url!)}>
+                        <button type="button" className="menu-item" onClick={() => addRedirect(menu.url!)}>
                             {t("history.add_auto_redirect")}
-                        </Item>
+                        </button>
                     )}
                 </Menu>
             )}

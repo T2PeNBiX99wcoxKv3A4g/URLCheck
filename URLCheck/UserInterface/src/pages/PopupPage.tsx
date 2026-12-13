@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useReducer, useRef, useState} from "react";
-import styled, {keyframes} from "styled-components";
+import styled, {css, keyframes} from "styled-components";
 import {BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
 import {loadSettings, type SettingsPayload} from "../api/settings";
 import {onPushedEvent} from "../api/events";
@@ -128,12 +128,12 @@ const fadeIn = keyframes`
 const Root = styled.div<{ $borderless: boolean }>`
     min-height: 100vh;
     background-color: var(--bg-primary);
-    background-image: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.12), transparent 70%);
+    background-image: radial-gradient(circle at 50% 0%, var(--accent-tint), transparent 70%);
     color: var(--text-primary);
-    border-radius: ${(p) => (p.$borderless ? "8px" : "0")};
+    border-radius: ${(p) => (p.$borderless ? "var(--radius-md)" : "0")};
     box-shadow: ${(p) => (p.$borderless ? "inset 0 0 0 1px var(--border-strong)" : "none")};
     overflow: hidden;
-    animation: ${fadeIn} 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: ${fadeIn} 0.24s var(--ease-out);
 `;
 
 const TopBar = styled.div`
@@ -144,22 +144,11 @@ const TopBar = styled.div`
     padding: 0 2px 0 6px;
 `;
 
-const CloseButton = styled.button`
+/** The popup's only window control; `.is-danger` gives it the destructive hover. */
+const CloseButton = styled.button.attrs({className: "btn btn--icon is-danger"})`
     width: 24px;
     height: 20px;
-    border-radius: 6px;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-    font-size: 0.85rem;
     line-height: 1;
-    transition: background 0.15s ease, color 0.15s ease;
-
-    &:hover {
-        background: rgba(239, 68, 68, 0.15);
-        color: var(--danger);
-    }
 `;
 
 const Content = styled.div`
@@ -169,23 +158,22 @@ const Content = styled.div`
     padding: 0 12px 12px;
 `;
 
-const UrlInput = styled.input<{ $warn?: boolean }>`
-    width: 100%;
+/** The URL box: the shared small mono input, 34px tall to match the popup's density. */
+const UrlInput = styled.input.attrs({className: "input input--sm input--mono"})<{ $warn?: boolean }>`
     height: 34px;
     padding: 0 11px;
-    border-radius: 8px;
-    border: 1px solid ${(p) => (p.$warn ? "rgba(245, 158, 11, 0.6)" : "var(--border-strong)")};
-    background: ${(p) => (p.$warn ? "rgba(245, 158, 11, 0.1)" : "var(--surface-soft)")};
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 
-    &:focus {
-        border-color: ${(p) => (p.$warn ? "var(--warning-strong)" : "#3b82f6")};
-        box-shadow: 0 0 0 3px ${(p) => (p.$warn ? "rgba(245, 158, 11, 0.25)" : "rgba(59, 130, 246, 0.25)")};
-    }
+    /* A plain-HTTP or suspicious host keeps a warning frame instead of the accent focus ring. */
+    ${(p) => p.$warn && css`
+        border-color: var(--warning-line);
+        background: var(--warning-tint);
+
+        &:focus {
+            border-color: var(--warning-strong);
+            background: var(--warning-tint);
+            box-shadow: 0 0 0 3px var(--warning-line);
+        }
+    `}
 `;
 
 /** Everything that is wrong with this URL, one line each. */
@@ -196,11 +184,8 @@ const WarningList = styled.div`
     margin-top: -4px;
 `;
 
-const Warning = styled.div`
-    display: flex;
+const Warning = styled.div.attrs({className: "note note--warning"})`
     align-items: flex-start;
-    gap: 6px;
-    color: var(--warning);
     font-size: 0.74rem;
     line-height: 1.35;
     animation: ${fadeIn} 0.15s ease;
@@ -217,15 +202,10 @@ const Warning = styled.div`
 `;
 
 /** A script failed on this URL; the popup shows it rather than pretending the URL was handled. */
-const ScriptProblem = styled.div`
-    display: flex;
+const ScriptProblem = styled.div.attrs({className: "banner banner--danger"})`
     align-items: flex-start;
     gap: 6px;
     padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    background: rgba(239, 68, 68, 0.12);
-    color: var(--danger);
     font-size: 0.74rem;
     line-height: 1.35;
     animation: ${fadeIn} 0.15s ease;
@@ -253,32 +233,9 @@ const Toolbar = styled.div`
     gap: 5px;
 `;
 
-const SmallButton = styled.button`
+const SmallButton = styled.button.attrs({className: "btn btn--ghost btn--xs"})`
+    /* Wide enough for the history glyphs, which are narrower than a label. */
     min-width: 28px;
-    height: 24px;
-    padding: 0 6px;
-    border-radius: 6px;
-    border: 1px solid var(--border-soft);
-    background: var(--border-faint);
-    color: var(--text-soft);
-    font-size: 0.72rem;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-
-    &:hover:not(:disabled) {
-        background: var(--border-strong);
-        color: var(--text-primary);
-        transform: translateY(-1px);
-    }
-
-    &:active:not(:disabled) {
-        transform: translateY(0);
-    }
-
-    &:disabled {
-        opacity: 0.35;
-        cursor: not-allowed;
-    }
 `;
 
 const StatusPill = styled.button<{ $tone: "idle" | "ok" | "info" | "error" }>`
@@ -288,7 +245,7 @@ const StatusPill = styled.button<{ $tone: "idle" | "ok" | "info" | "error" }>`
     gap: 6px;
     height: 30px;
     padding: 0 10px;
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     font-size: 0.76rem;
     font-weight: 500;
@@ -307,19 +264,19 @@ const StatusPill = styled.button<{ $tone: "idle" | "ok" | "info" | "error" }>`
 
     border: 1px solid ${(p) =>
             p.$tone === "ok"
-                    ? "rgba(16, 185, 129, 0.3)"
+                    ? "var(--success-line)"
                     : p.$tone === "info"
-                            ? "rgba(59, 130, 246, 0.3)"
+                            ? "var(--accent-line)"
                             : p.$tone === "error"
-                                    ? "rgba(239, 68, 68, 0.3)"
+                                    ? "var(--danger-line)"
                                     : "var(--border-soft)"};
     background: ${(p) =>
             p.$tone === "ok"
-                    ? "rgba(16, 185, 129, 0.12)"
+                    ? "var(--success-tint)"
                     : p.$tone === "info"
-                            ? "rgba(59, 130, 246, 0.12)"
+                            ? "var(--accent-tint)"
                             : p.$tone === "error"
-                                    ? "rgba(239, 68, 68, 0.12)"
+                                    ? "var(--danger-tint)"
                                     : "var(--border-faint)"};
     color: ${(p) =>
             p.$tone === "ok"
@@ -339,46 +296,27 @@ const Actions = styled.div`
     gap: 6px;
 `;
 
-const ActionButton = styled.button<{ $accent?: boolean }>`
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+/* `.btn--sm` gives every action the same 30px height as the status pill, whatever the language;
+   the accent variant keeps its warning tone instead of the shared ghost look. */
+const ActionButton = styled.button.attrs({className: "btn btn--ghost btn--sm"})<{ $accent?: boolean }>`
     gap: 5px;
-    /* Fixed height so every action keeps the same height as the status pill, whatever the language. */
-    height: 30px;
-    box-sizing: border-box;
-    padding: 0 11px;
-    border-radius: 7px;
-    border: 1px solid ${(p) => (p.$accent ? "rgba(245, 158, 11, 0.4)" : "var(--border-soft)")};
-    background: ${(p) => (p.$accent ? "rgba(245, 158, 11, 0.14)" : "var(--border-faint)")};
-    color: ${(p) => (p.$accent ? "var(--warning)" : "var(--text-soft)")};
     font-size: 0.76rem;
-    font-weight: 500;
-    line-height: 1;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 
-    &:hover:not(:disabled) {
-        background: ${(p) => (p.$accent ? "rgba(245, 158, 11, 0.26)" : "var(--border-strong)")};
-        color: var(--text-primary);
-        transform: translateY(-1px);
-    }
+    ${(p) => p.$accent && css`
+        border-color: var(--warning-line);
+        background: var(--warning-tint);
+        color: var(--warning);
 
-    &:active:not(:disabled) {
-        transform: translateY(0);
-    }
-
-    &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
+        &:hover:not(:disabled) {
+            border-color: var(--warning-line-hover);
+            background: var(--warning-tint-hover);
+            color: var(--warning);
+        }
+    `}
 `;
 
-const Section = styled.div`
-    border: 1px solid var(--border);
-    border-radius: 8px;
+const Section = styled.div.attrs({className: "card--flat card--static"})`
     overflow: hidden;
-    background: var(--surface-dim);
 `;
 
 const SectionHeader = styled.div`
@@ -409,33 +347,15 @@ const SectionToggle = styled.button`
     }
 `;
 
-const HeaderAction = styled.button`
-    display: flex;
-    align-items: center;
+const HeaderAction = styled.button.attrs({className: "btn btn--icon"})`
     flex-shrink: 0;
-    padding: 3px;
-    border: none;
-    border-radius: 5px;
-    background: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
-
-    &:hover:not(:disabled) {
-        color: var(--link);
-        background: var(--border);
-    }
-
-    &:disabled {
-        opacity: 0.35;
-        cursor: not-allowed;
-    }
 `;
 
+/** The same glyph button, but it deletes, so its hover is the destructive tone. */
 const ClearAction = styled(HeaderAction)`
     &:hover:not(:disabled) {
         color: var(--danger);
-        background: rgba(239, 68, 68, 0.12);
+        background: var(--danger-tint);
     }
 `;
 
@@ -446,19 +366,13 @@ const Chevron = styled.span<{ $open: boolean }>`
     font-size: 0.65rem;
 `;
 
-const CountBadge = styled.span`
-    background: var(--border);
-    color: var(--text-soft);
-    border-radius: 9999px;
-    padding: 0 7px;
-    font-size: 0.68rem;
-    font-weight: 600;
+const CountBadge = styled.span.attrs({className: "badge"})`
     flex-shrink: 0;
 `;
 
-const EmptyHint = styled.span`
+const EmptyHint = styled.span.attrs({className: "empty empty--compact"})`
+    align-items: flex-start;
     padding: 6px 2px;
-    color: var(--text-muted);
     font-size: 0.76rem;
 `;
 
@@ -478,47 +392,19 @@ const Row = styled.div`
     font-size: 0.75rem;
 `;
 
-const RowKey = styled.span`
+const RowKey = styled.span.attrs({className: "truncate"})`
     color: var(--link);
     flex-shrink: 0;
     min-width: 78px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 `;
 
-const RowValue = styled.span`
+const RowValue = styled.span.attrs({className: "break-all"})`
     color: var(--text-soft);
     flex: 1;
-    word-break: break-all;
 `;
 
-const HostLink = styled.button`
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    color: var(--link);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    cursor: pointer;
-    word-break: break-all;
-    transition: color 0.15s ease;
-
-    &:hover {
-        color: var(--accent-soft);
-    }
-`;
-
-const ParamInput = styled.input`
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 5px;
-    padding: 2px 5px;
-    font-family: inherit;
+const ParamInput = styled.input.attrs({className: "input input--inline"})`
     font-size: inherit;
-    outline: none;
-    transition: background 0.15s ease, border-color 0.15s ease;
 
     &.key {
         color: var(--link);
@@ -535,11 +421,6 @@ const ParamInput = styled.input`
     &:hover {
         border-color: var(--border-strong);
     }
-
-    &:focus {
-        border-color: #3b82f6;
-        background: var(--surface);
-    }
 `;
 
 const RemoveParam = styled.button`
@@ -549,14 +430,14 @@ const RemoveParam = styled.button`
     cursor: pointer;
     padding: 0 2px;
     flex-shrink: 0;
-    transition: color 0.15s ease, background 0.15s ease;
+    transition: var(--transition-colors);
 
     &:hover:not(:disabled) {
         color: var(--danger);
     }
 
     &:disabled {
-        opacity: 0.35;
+        opacity: var(--disabled-opacity);
         cursor: not-allowed;
     }
 `;
@@ -591,47 +472,23 @@ const ForwardGroup = styled.div`
     display: flex;
 `;
 
-const OpenButton = styled.button`
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+/** The primary half of the split action; only the left corners are rounded so the arrow continues it. */
+const OpenButton = styled.button.attrs({className: "btn btn--primary"})`
     /* Fixed height keeps the primary button aligned with the ghost buttons in every language. */
     height: 32px;
-    box-sizing: border-box;
     padding: 0 14px;
-    border: none;
-    border-radius: 8px 0 0 8px;
-    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
-    color: #ffffff;
-    font-weight: 600;
+    gap: 6px;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
     font-size: 0.82rem;
-    cursor: pointer;
-    box-shadow: 0 0 16px rgba(99, 102, 241, 0.3);
-    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
-
-    &:hover:not(:disabled) {
-        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
-        transform: translateY(-1px);
-    }
-
-    &:active:not(:disabled) {
-        transform: translateY(0);
-    }
-
-    &:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-        box-shadow: none;
-    }
 `;
 
 const ArrowButton = styled.button`
     width: 30px;
     border: none;
     border-left: 1px solid var(--border-hover);
-    border-radius: 0 8px 8px 0;
-    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-    color: #ffffff;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--brand-gradient-hover);
+    color: var(--text-on-accent);
     cursor: pointer;
     transition: filter 0.15s ease;
 
@@ -640,37 +497,34 @@ const ArrowButton = styled.button`
     }
 
     &:disabled {
-        opacity: 0.55;
+        opacity: var(--disabled-opacity);
         cursor: not-allowed;
     }
 `;
 
 const GhostButton = styled(ActionButton)<{ $active?: boolean }>`
     height: 32px;
-    border-color: ${(p) => (p.$active ? "rgba(99, 102, 241, 0.5)" : "var(--border-soft)")};
-    background: ${(p) => (p.$active ? "rgba(99, 102, 241, 0.22)" : "var(--border-faint)")};
-    color: ${(p) => (p.$active ? "var(--accent-soft)" : "var(--text-soft)")};
 
-    /* ActionButton's hover rule knows nothing about $active, so it would flatten the active
-       background back to the plain white wash. Keep the two states distinguishable. */
+    /* ActionButton's hover knows nothing about $active, so it would flatten the active wash back to
+       the plain one. Restate the active state to keep the two distinguishable. */
+    ${(p) => p.$active && css`
+        border-color: var(--brand-line-strong);
+        background: var(--brand-line);
+        color: var(--accent-soft);
 
-    &:hover:not(:disabled) {
-        border-color: ${(p) => (p.$active ? "rgba(99, 102, 241, 0.7)" : "var(--border-soft)")};
-        background: ${(p) => (p.$active ? "rgba(99, 102, 241, 0.34)" : "var(--border-strong)")};
-        color: ${(p) => (p.$active ? "var(--accent-soft)" : "var(--text-primary)")};
-    }
+        &:hover:not(:disabled) {
+            border-color: var(--brand-line-strong);
+            background: var(--brand-soft);
+            color: var(--accent-soft);
+        }
+    `}
 `;
 
-const Message = styled.div<{ $tone: "error" | "ok" }>`
-    display: flex;
-    align-items: center;
-    gap: 7px;
+const Message = styled.div.attrs<{ $tone: "error" | "ok" }>((props) => ({
+    className: props.$tone === "error" ? "banner banner--danger" : "banner banner--success",
+}))`
     padding: 7px 10px;
-    border-radius: 7px;
     font-size: 0.76rem;
-    background: ${(p) => (p.$tone === "error" ? "rgba(239, 68, 68, 0.12)" : "rgba(16, 185, 129, 0.12)")};
-    border: 1px solid ${(p) => (p.$tone === "error" ? "rgba(239, 68, 68, 0.3)" : "rgba(16, 185, 129, 0.3)")};
-    color: ${(p) => (p.$tone === "error" ? "var(--danger)" : "var(--success)")};
 `;
 
 /* ---------------------------------------------------------------- component */
@@ -1287,9 +1141,13 @@ export const PopupPage: React.FC = () => {
                                 <RowKey>{t("popup.host")}</RowKey>
                                 <RowValue>
                                     {parsed ? (
-                                        <HostLink onClick={useOrigin} title={t("popup.host_tooltip")}>
+                                        <button
+                                            className="link-button link-button--mono break-all"
+                                            onClick={useOrigin}
+                                            title={t("popup.host_tooltip")}
+                                        >
                                             {readableHost(parsed.host)}
-                                        </HostLink>
+                                        </button>
                                     ) : (
                                         "(none)"
                                     )}

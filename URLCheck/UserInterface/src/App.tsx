@@ -15,12 +15,12 @@ const AppContainer = styled.div<{ $rounded: boolean }>`
     height: 100vh;
     overflow: hidden;
     background-color: var(--bg-primary);
-    background-image: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.12), transparent 70%);
-    color: var(--text-primary);
+    background-image: radial-gradient(circle at 50% 0%, var(--accent-faint), transparent 70%);
 
     /* GTK gives an undecorated window no frame at all, so the corners and the border are drawn
-       here; the window itself is transparent behind them. */
-    border-radius: ${(props) => (props.$rounded ? "10px" : "0")};
+       here; the window itself is transparent behind them. The fill and the clipping are load-bearing
+       in that mode: html/body are transparent there, so this element is the window's own surface. */
+    border-radius: ${(props) => (props.$rounded ? "var(--radius-lg)" : "0")};
     box-shadow: ${(props) => (props.$rounded ? "inset 0 0 0 1px var(--border-soft)" : "none")};
 `;
 

@@ -1,4 +1,4 @@
-import{a as e,i as t,n,r,t as i}from"./index-DCzHn8xq.js";var a=e(t(),1),o=[{name:`@codemirror/commands`,version:`6.11.1`,license:`MIT`,text:`MIT License
+import{a as e,i as t,n,r,t as i}from"./index-DKxIrIZH.js";var a=e(t(),1),o=[{name:`@codemirror/commands`,version:`6.11.1`,license:`MIT`,text:`MIT License
 
 Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 
@@ -5030,49 +5030,10 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.`}],s=n(),c=r.div`
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: var(--surface-deep);
-    backdrop-filter: blur(3px);
-    animation: attributionFade 0.16s ease;
-
-    @keyframes attributionFade {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-`,l=r.div`
-    display: flex;
-    flex-direction: column;
+SOFTWARE.`}],s=n(),c=r.div.attrs({className:`dialog`})`
     width: min(920px, 100%);
     max-height: min(680px, 100%);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    background: var(--surface-deep);
-    box-shadow: 0 30px 80px var(--shadow);
-    overflow: hidden;
-    animation: attributionIn 0.18s ease;
-
-    @keyframes attributionIn {
-        from {
-            opacity: 0;
-            transform: translateY(8px);
-        }
-        to {
-            opacity: 1;
-            transform: none;
-        }
-    }
-`,u=r.header`
+`,l=r.header`
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -5080,35 +5041,14 @@ SOFTWARE.`}],s=n(),c=r.div`
     flex-shrink: 0;
     padding: 18px 22px;
     border-bottom: 1px solid var(--border);
-`,d=r.h2`
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text-primary);
-`,f=r.p`
-    margin: 6px 0 0;
+`,u=r.p.attrs({className:`page-subtitle`})`
+    margin-top: 6px;
     max-width: 620px;
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--text-secondary);
-`,p=r.button`
+`,d=r.button.attrs({className:`btn btn--icon is-danger`})`
     width: 30px;
     height: 30px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--border-faint);
-    color: var(--text-soft);
-    font-size: 0.85rem;
-    cursor: pointer;
     flex-shrink: 0;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-    &:hover {
-        background: rgba(239, 68, 68, 0.15);
-        border-color: rgba(239, 68, 68, 0.35);
-        color: var(--danger);
-    }
-`,m=r.div`
+`,f=r.div`
     display: flex;
     flex: 1;
     min-height: 0;
@@ -5116,7 +5056,7 @@ SOFTWARE.`}],s=n(),c=r.div`
     @media (max-width: 700px) {
         flex-direction: column;
     }
-`,h=r.nav`
+`,p=r.nav`
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -5132,50 +5072,33 @@ SOFTWARE.`}],s=n(),c=r.div`
         border-right: none;
         border-bottom: 1px solid var(--border);
     }
-`,g=r.button`
-    display: flex;
+`,m=r.button.attrs(e=>({className:e.$active?`nav-item is-active`:`nav-item`}))`
     flex-direction: column;
+    align-items: flex-start;
     gap: 2px;
-    width: 100%;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 8px;
-    background: ${e=>e.$active?`rgba(59, 130, 246, 0.16)`:`transparent`};
-    color: ${e=>e.$active?`var(--text-primary)`:`var(--text-soft)`};
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-
-    &:hover {
-        background: ${e=>e.$active?`rgba(59, 130, 246, 0.2)`:`var(--border-faint)`};
-        color: var(--text-primary);
-    }
-`,_=r.span`
+`,h=r.span`
     font-size: 0.85rem;
     font-weight: 600;
     word-break: break-word;
-`,v=r.span`
-    font-family: var(--font-mono);
+`,g=r.span.attrs({className:`caption caption--mono`})`
     font-size: 0.7rem;
-    color: var(--text-muted);
-`,y=r.article`
+`,_=r.article`
     flex: 1;
     min-width: 0;
     padding: 18px 22px 22px;
     overflow-y: auto;
-`,b=r.div`
+`,v=r.div`
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
     gap: 4px 10px;
     margin-bottom: 12px;
-`,x=r.h3`
+`,y=r.h3`
     margin: 0;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--text-primary);
-`,S=r.pre`
+`,b=r.pre`
     margin: 0;
     font-family: var(--font-mono);
     font-size: 0.72rem;
@@ -5183,4 +5106,4 @@ SOFTWARE.`}],s=n(),c=r.div`
     color: var(--text-secondary);
     white-space: pre-wrap;
     word-break: break-word;
-`,C=e=>[e.version,e.license].filter(Boolean).join(` · `),w=({onClose:e})=>{let t=i(),[n,r]=(0,a.useState)(0),w=o[n]??o[0];return(0,a.useEffect)(()=>{let t=t=>{t.key===`Escape`&&e()};return window.addEventListener(`keydown`,t),()=>window.removeEventListener(`keydown`,t)},[e]),(0,s.jsx)(c,{onClick:e,children:(0,s.jsxs)(l,{onClick:e=>e.stopPropagation(),children:[(0,s.jsxs)(u,{children:[(0,s.jsxs)(`div`,{children:[(0,s.jsx)(d,{children:t(`attribution.title`)}),(0,s.jsx)(f,{children:t(`attribution.description`,{count:o.length})})]}),(0,s.jsx)(p,{type:`button`,onClick:e,title:t(`attribution.close`),children:`✕`})]}),(0,s.jsxs)(m,{children:[(0,s.jsx)(h,{children:o.map((e,t)=>(0,s.jsxs)(g,{$active:t===n,onClick:()=>r(t),type:`button`,children:[(0,s.jsx)(_,{children:e.name}),(0,s.jsx)(v,{children:C(e)})]},`${e.name}@${e.version}`))}),(0,s.jsxs)(y,{children:[(0,s.jsxs)(b,{children:[(0,s.jsx)(x,{children:w.name}),(0,s.jsx)(v,{children:C(w)})]}),(0,s.jsx)(S,{children:w.text})]})]})]})})};export{w as AttributionPage};
+`,x=e=>[e.version,e.license].filter(Boolean).join(` · `),S=({onClose:e})=>{let t=i(),[n,r]=(0,a.useState)(0),S=o[n]??o[0];return(0,a.useEffect)(()=>{let t=t=>{t.key===`Escape`&&e()};return window.addEventListener(`keydown`,t),()=>window.removeEventListener(`keydown`,t)},[e]),(0,s.jsx)(`div`,{className:`overlay overlay--top`,onClick:e,children:(0,s.jsxs)(c,{onClick:e=>e.stopPropagation(),children:[(0,s.jsxs)(l,{children:[(0,s.jsxs)(`div`,{children:[(0,s.jsx)(`h2`,{className:`page-title`,children:t(`attribution.title`)}),(0,s.jsx)(u,{children:t(`attribution.description`,{count:o.length})})]}),(0,s.jsx)(d,{type:`button`,onClick:e,title:t(`attribution.close`),children:`✕`})]}),(0,s.jsxs)(f,{children:[(0,s.jsx)(p,{children:o.map((e,t)=>(0,s.jsxs)(m,{$active:t===n,onClick:()=>r(t),type:`button`,children:[(0,s.jsx)(h,{children:e.name}),(0,s.jsx)(g,{children:x(e)})]},`${e.name}@${e.version}`))}),(0,s.jsxs)(_,{children:[(0,s.jsxs)(v,{children:[(0,s.jsx)(y,{children:S.name}),(0,s.jsx)(g,{children:x(S)})]}),(0,s.jsx)(b,{children:S.text})]})]})]})})};export{S as AttributionPage};

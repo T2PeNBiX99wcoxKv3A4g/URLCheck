@@ -7,45 +7,26 @@ interface HeaderProps {
     currentTab: TabType;
 }
 
-const HeaderContainer = styled.header`
+/** The panel look (fill + blur) is `.glass`; only the strip's geometry lives here. */
+const HeaderContainer = styled.header.attrs({className: "glass"})`
     height: 64px;
-    background: var(--panel);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 32px;
+    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
 `;
 
-const PageTitleGroup = styled.div`
+/** The enter animation on tab change is the shared `anim-header-enter` class. */
+const PageTitleGroup = styled.div.attrs({className: "anim-header-enter"})`
     display: flex;
     flex-direction: column;
-    animation: headerEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-
-    @keyframes headerEnter {
-        from {
-            opacity: 0;
-            transform: translateY(-6px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
 `;
 
-const PageTitle = styled.h1`
+const PageTitle = styled.h1.attrs({className: "page-title"})`
     font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--text-primary);
     letter-spacing: -0.01em;
-`;
-
-const PageSubtitle = styled.span`
-    font-size: 0.8rem;
-    color: var(--text-secondary);
 `;
 
 export const Header: React.FC<HeaderProps> = ({currentTab}) => {
@@ -56,7 +37,7 @@ export const Header: React.FC<HeaderProps> = ({currentTab}) => {
         <HeaderContainer>
             <PageTitleGroup key={currentTab}>
                 <PageTitle>{t(current.titleKey)}</PageTitle>
-                <PageSubtitle>{t(current.subtitleKey)}</PageSubtitle>
+                <span className="page-subtitle">{t(current.subtitleKey)}</span>
             </PageTitleGroup>
         </HeaderContainer>
     );

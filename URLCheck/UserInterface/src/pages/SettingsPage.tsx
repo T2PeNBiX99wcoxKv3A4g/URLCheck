@@ -133,12 +133,12 @@ const StyledRange = styled.div`
 
     input {
         flex: 1;
-        accent-color: #6366f1;
+        accent-color: var(--brand-deep);
         cursor: pointer;
     }
 
     input:disabled {
-        opacity: 0.5;
+        opacity: var(--disabled-opacity);
         cursor: not-allowed;
     }
 
@@ -169,58 +169,20 @@ const ActionRow = styled.div`
     background: linear-gradient(to top, var(--bg-primary) 68%, transparent);
 `;
 
-const BaseButton = styled.button`
+/** Geometry of the three form actions; `.btn` supplies the colour, radius and disabled state. */
+const formAction = css`
     padding: 10px 24px;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
     font-size: 0.9rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    /* Keep the label on one line and let the row wrap rather than squeezing the button. */
-    white-space: nowrap;
+    font-weight: 600;
     flex-shrink: 0;
-    transition: all 0.2s ease;
 
     &:active:not(:disabled) {
         transform: translateY(1px);
     }
-
-    &:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-        box-shadow: none;
-    }
 `;
 
-const SaveButton = styled(BaseButton)`
-    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
-    color: #ffffff;
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.35);
-
-    &:hover:not(:disabled) {
-        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
-        box-shadow: 0 0 24px rgba(99, 102, 241, 0.5);
-    }
-`;
-
-/** Shared red treatment for the destructive actions (discard edits, reset to defaults). */
-const dangerStyles = css`
-    background: rgba(239, 68, 68, 0.12);
-    color: var(--danger);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-
-    &:hover:not(:disabled) {
-        background: rgba(239, 68, 68, 0.24);
-        color: var(--danger);
-        border-color: rgba(239, 68, 68, 0.5);
-    }
-`;
-
-const ResetButton = styled(BaseButton)`
-    ${dangerStyles}
+const SaveButton = styled.button.attrs({className: "btn btn--primary"})`
+    ${formAction}
 `;
 
 /**
@@ -228,15 +190,10 @@ const ResetButton = styled(BaseButton)`
  * are unsaved edits: the collapsed state animates down to zero width and cancels the row gap so it
  * leaves no trace.
  */
-const DiscardButton = styled(BaseButton)<{ $visible: boolean }>`
-    ${dangerStyles}
+const DiscardButton = styled.button.attrs({className: "btn btn--danger"})<{ $visible: boolean }>`
+    ${formAction}
     overflow: hidden;
     transform-origin: left center;
-
-    &:disabled {
-        opacity: ${(props) => (props.$visible ? 0.55 : 0)};
-    }
-
     max-width: ${(props) => (props.$visible ? "240px" : "0")};
     padding: ${(props) => (props.$visible ? "10px 24px" : "0")};
     border-width: ${(props) => (props.$visible ? "1px" : "0")};
@@ -246,8 +203,15 @@ const DiscardButton = styled(BaseButton)<{ $visible: boolean }>`
     transform: ${(props) => (props.$visible ? "translateX(0)" : "translateX(-8px)")};
     pointer-events: ${(props) => (props.$visible ? "auto" : "none")};
     transition: max-width 0.28s ease, padding 0.28s ease, border-width 0.28s ease,
-    margin-left 0.28s ease, opacity 0.28s ease, transform 0.28s ease, background 0.15s ease,
-    color 0.15s ease, border-color 0.15s ease;
+    margin-left 0.28s ease, opacity 0.28s ease, transform 0.28s ease, var(--transition-colors);
+
+    &:disabled {
+        opacity: ${(props) => (props.$visible ? "var(--disabled-opacity)" : "0")};
+    }
+`;
+
+const ResetButton = styled.button.attrs({className: "btn btn--danger"})`
+    ${formAction}
 `;
 
 const Toast = styled.div`
@@ -259,38 +223,23 @@ const Toast = styled.div`
     font-weight: 500;
 `;
 
-const ErrorBanner = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: rgba(239, 68, 68, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    color: var(--danger);
-    font-size: 0.85rem;
-`;
+const ErrorBanner = styled.div.attrs({className: "banner banner--danger"})``;
 
 /**
  * Sticky reminder that the form differs from the last saved settings. It stays pinned directly
  * under the page header while the content scrolls, and collapses smoothly when nothing is dirty.
  * The negative bottom margin cancels the page gap so the hidden state leaves no empty space.
  */
-const UnsavedBanner = styled.div<{ $visible: boolean }>`
+const UnsavedBanner = styled.div.attrs({className: "banner banner--warning"})<{ $visible: boolean }>`
     position: sticky;
     top: 0;
     z-index: 20;
-    display: flex;
-    align-items: center;
     gap: 10px;
     overflow: hidden;
-    border-radius: 10px;
-    border: solid rgba(251, 191, 36, 0.35);
+    border-radius: var(--radius-lg);
     background: var(--warning-surface);
     backdrop-filter: blur(16px);
-    box-shadow: 0 8px 24px var(--shadow);
-    color: var(--warning);
-    font-size: 0.85rem;
+    box-shadow: var(--elev-2);
     font-weight: 600;
     transform-origin: top;
     transition: opacity 0.28s ease, transform 0.28s ease, max-height 0.28s ease,
@@ -341,31 +290,19 @@ const SettingsNav = styled.nav`
     }
 `;
 
-const NavItem = styled.button<{ $active: boolean }>`
-    display: flex;
+const NavItem = styled.button.attrs<{ $active: boolean }>((props) => ({
+    className: props.$active ? "nav-item is-active" : "nav-item",
+}))`
     align-items: flex-start;
     gap: 7px;
     padding: 6px 10px;
-    border: 0;
-    border-radius: 7px;
-    background: ${(props) => (props.$active ? "rgba(59, 130, 246, 0.16)" : "transparent")};
-    color: ${(props) => (props.$active ? "var(--accent-soft)" : "var(--text-secondary)")};
-    font: inherit;
     font-size: 0.76rem;
-    font-weight: ${(props) => (props.$active ? "600" : "500")};
+    font-weight: 500;
     line-height: 1.35;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
 
     > svg {
         flex-shrink: 0;
         margin-top: 1px;
-    }
-
-    &:hover {
-        background: var(--border-faint);
-        color: var(--text-primary);
     }
 `;
 
@@ -374,26 +311,7 @@ const Section = styled(StackCard)`
     scroll-margin-top: 28px;
 `;
 
-const PulseDot = styled.span`
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--warning);
-    flex-shrink: 0;
-    animation: unsavedPulse 1.8s ease-out infinite;
-
-    @keyframes unsavedPulse {
-        0% {
-            box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.5);
-        }
-        70% {
-            box-shadow: 0 0 0 8px rgba(251, 191, 36, 0);
-        }
-        100% {
-            box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
-        }
-    }
-`;
+const PulseDot = styled.span.attrs({className: "dot dot--warn dot--pulse"})``;
 
 const FileInfo = styled.div`
     display: flex;
@@ -410,24 +328,12 @@ const FileInfo = styled.div`
 `;
 
 /** A quiet link at the very bottom of the page, opening the open-source notices. */
-const AttributionLink = styled.button`
+const AttributionLink = styled.button.attrs({className: "link-button link-button--muted"})`
     display: inline-flex;
     align-items: center;
     gap: 6px;
     align-self: flex-start;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--text-muted);
     font-size: 0.78rem;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: color 0.15s ease;
-
-    &:hover {
-        color: var(--text-secondary);
-    }
 `;
 
 const ListEditor = styled.div`
@@ -443,22 +349,7 @@ const ListRow = styled.div`
     gap: 8px;
 `;
 
-const ListInput = styled.input`
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--input);
-    color: var(--text-primary);
-    font-size: 0.82rem;
-    outline: none;
-    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-
-    &:focus {
-        border-color: #3b82f6;
-        background: var(--input-focus);
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-    }
-
+const ListInput = styled.input.attrs({className: "input input--sm"})`
     &.name {
         flex: 1 1 130px;
         min-width: 0;
@@ -483,57 +374,26 @@ const ListInput = styled.input`
     }
 `;
 
-const GhostButton = styled.button`
+/** Geometry of the small row actions; `.btn--ghost` / `.btn--danger` colour them. */
+const smallAction = css`
     padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--border-faint);
-    color: var(--text-soft);
-    font-weight: 500;
-    font-size: 0.82rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
     gap: 6px;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-    &:hover:not(:disabled) {
-        background: var(--border-strong);
-        color: var(--text-primary);
-    }
-
-    &:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-    }
+    font-size: 0.82rem;
 `;
 
-const DangerGhostButton = styled(GhostButton)`
-    border-color: rgba(239, 68, 68, 0.35);
-    background: rgba(239, 68, 68, 0.12);
-    color: var(--danger);
-
-    &:hover:not(:disabled) {
-        background: rgba(239, 68, 68, 0.24);
-        color: var(--danger);
-    }
+const GhostButton = styled.button.attrs({className: "btn btn--ghost"})`
+    ${smallAction}
 `;
 
-const IconOnlyButton = styled.button`
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    padding: 6px;
-    border-radius: 6px;
+const DangerGhostButton = styled.button.attrs({className: "btn btn--danger"})`
+    ${smallAction}
+`;
+
+const IconOnlyButton = styled.button.attrs({className: "btn btn--icon is-danger"})`
     flex-shrink: 0;
-    transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    transition: var(--transition-control), transform 0.15s ease;
 
     &:hover {
-        color: var(--danger);
-        background: rgba(239, 68, 68, 0.12);
         transform: scale(1.08);
     }
 
@@ -554,22 +414,15 @@ const InfoText = styled.span`
     color: var(--text-secondary);
 `;
 
-const WarnText = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.78rem;
-    line-height: 1.4;
-    color: var(--warning);
-`;
+const WarnText = styled.div.attrs({className: "note note--warning"})``;
 
 /** The short verification code both devices show while pairing. */
 const PairCode = styled.div`
     align-self: center;
     padding: 10px 22px;
-    border-radius: 10px;
-    border: 1px solid rgba(99, 102, 241, 0.35);
-    background: rgba(99, 102, 241, 0.12);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--brand-line);
+    background: var(--brand-tint);
     color: var(--accent-soft);
     font-family: var(--font-mono);
     font-size: 1.5rem;
@@ -582,7 +435,7 @@ const Checkbox = styled.input.attrs({type: "checkbox"})`
     flex: none;
     width: 18px;
     height: 18px;
-    accent-color: #6366f1;
+    accent-color: var(--brand-deep);
     cursor: pointer;
     transition: transform 0.15s ease, opacity 0.2s ease;
 
@@ -591,7 +444,7 @@ const Checkbox = styled.input.attrs({type: "checkbox"})`
     }
 
     &:disabled {
-        opacity: 0.5;
+        opacity: var(--disabled-opacity);
         cursor: not-allowed;
     }
 `;
@@ -602,20 +455,12 @@ const FilterList = styled.div`
     gap: 10px;
 `;
 
-const FilterRow = styled.div`
+const FilterRow = styled.div.attrs({className: "card--flat"})`
     display: flex;
     align-items: flex-start;
     gap: 12px;
     padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface-dim);
-    transition: border-color 0.2s ease, background 0.2s ease;
-
-    &:hover {
-        border-color: var(--border-hover);
-        background: var(--surface-soft);
-    }
+    transition: var(--transition-surface);
 `;
 
 const FilterBody = styled.div`
@@ -641,20 +486,12 @@ const DeviceNameRow = styled.div`
 `;
 
 /** Green while the device answered the last check; dark when it could not be reached. */
-const StatusDot = styled.span<{ $online: boolean }>`
-    width: 8px;
-    height: 8px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: ${(props) => (props.$online ? "var(--success)" : "var(--text-muted)")};
-    box-shadow: ${(props) => (props.$online ? "0 0 6px rgba(34, 197, 94, 0.7)" : "none")};
-`;
+const StatusDot = styled.span.attrs<{ $online: boolean }>((props) => ({
+    className: props.$online ? "dot dot--ok" : "dot",
+}))``;
 
-const FilterUrl = styled.span`
-    font-size: 0.75rem;
-    color: var(--text-muted);
+const FilterUrl = styled.span.attrs({className: "caption break-all"})`
     font-family: var(--font-mono);
-    word-break: break-all;
 `;
 
 /** One extra fallback address of a paired device, with its remove button. */
@@ -689,12 +526,7 @@ const FilterMeta = styled.span`
     color: var(--text-secondary);
 `;
 
-const FilterError = styled.span`
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.75rem;
-    color: var(--danger);
+const FilterError = styled.span.attrs({className: "note note--danger"})`
     word-break: break-word;
 `;
 
@@ -726,9 +558,9 @@ const Toggle = styled.button<{ $on: boolean }>`
     height: 22px;
     padding: 0;
     flex-shrink: 0;
-    border-radius: 999px;
-    border: 1px solid ${(props) => (props.$on ? "#6366f1" : "var(--border-hover)")};
-    background: ${(props) => (props.$on ? "#6366f1" : "var(--border-faint)")};
+    border-radius: var(--radius-pill);
+    border: 1px solid ${(props) => (props.$on ? "var(--brand-deep)" : "var(--border-hover)")};
+    background: ${(props) => (props.$on ? "var(--brand-deep)" : "var(--border-faint)")};
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease;
 
@@ -740,75 +572,33 @@ const Toggle = styled.button<{ $on: boolean }>`
         width: 16px;
         height: 16px;
         border-radius: 50%;
-        background: ${(props) => (props.$on ? "#ffffff" : "var(--text-secondary)")};
+        background: ${(props) => (props.$on ? "var(--text-on-accent)" : "var(--text-secondary)")};
         transition: left 0.2s ease, background 0.2s ease;
     }
 
     &:hover:not(:disabled) {
-        background: ${(props) => (props.$on ? "#4f46e5" : "var(--border-strong)")};
-        border-color: ${(props) => (props.$on ? "#4f46e5" : "var(--border-hover)")};
+        background: ${(props) => (props.$on ? "var(--brand-strong)" : "var(--border-strong)")};
+        border-color: ${(props) => (props.$on ? "var(--brand-strong)" : "var(--border-hover)")};
     }
 
     &:disabled {
-        opacity: 0.5;
+        opacity: var(--disabled-opacity);
         cursor: not-allowed;
     }
 `;
 
-const Overlay = styled.div`
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: var(--overlay);
-    backdrop-filter: blur(4px);
-    animation: overlayIn 0.2s ease;
+const Overlay = styled.div.attrs({className: "overlay"})``;
 
-    @keyframes overlayIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-`;
-
-const Dialog = styled.div`
-    display: flex;
-    flex-direction: column;
+const Dialog = styled.div.attrs({className: "dialog"})`
     gap: 16px;
     width: 100%;
     max-width: 560px;
     max-height: 100%;
     overflow-y: auto;
     padding: 22px;
-    border-radius: 14px;
-    border: 1px solid var(--border-soft);
-    background: var(--bg-secondary);
-    box-shadow: 0 24px 64px var(--shadow);
-    animation: dialogIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-
-    @keyframes dialogIn {
-        from {
-            opacity: 0;
-            transform: translateY(10px) scale(0.98);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-    }
 `;
 
-const DialogTitle = styled.h3`
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text-primary);
-`;
+const DialogTitle = styled.h3.attrs({className: "page-title"})``;
 
 /** The update download/installation window; wider than the other dialogs for the changelog. */
 const UpdateDialog = styled(Dialog)`
@@ -837,7 +627,7 @@ const UpdateProgressTrack = styled.div`
     height: 10px;
     flex-shrink: 0;
     overflow: hidden;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--border-soft);
     background: var(--surface-deep);
     box-shadow: inset 0 1px 3px var(--shadow);
@@ -846,10 +636,8 @@ const UpdateProgressTrack = styled.div`
 const UpdateProgressFill = styled.div<{ $percent: number; $error: boolean; $indeterminate: boolean }>`
     height: 100%;
     border-radius: inherit;
-    background: ${(props) => (props.$error
-            ? "linear-gradient(90deg, var(--danger-strong), var(--danger-strong))"
-            : "linear-gradient(90deg, #3b82f6, #6366f1, #a78bfa)")};
-    box-shadow: 0 0 12px rgba(99, 102, 241, 0.45);
+    background: ${(props) => (props.$error ? "var(--danger-strong)" : "var(--brand-gradient)")};
+    box-shadow: 0 0 12px var(--brand-soft);
 
     ${(props) => props.$indeterminate
             ? css`
@@ -870,20 +658,15 @@ const ChangelogTitle = styled.h4`
 `;
 
 /** The release notes, rendered from Markdown into the update dialog. */
-const Changelog = styled.div`
+const Changelog = styled.div.attrs({className: "card--flat card--static wrap-anywhere"})`
     flex: 1;
     min-height: 120px;
     max-height: 42vh;
     overflow: auto;
-    margin: 0;
     padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface-dim);
     color: var(--text-soft);
     font-size: 0.8rem;
     line-height: 1.65;
-    overflow-wrap: anywhere;
 
     > :first-child {
         margin-top: 0;
@@ -935,7 +718,7 @@ const Changelog = styled.div`
 
     code {
         padding: 1px 4px;
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
         background: var(--border-faint);
         font-family: var(--font-mono);
         font-size: 0.78em;
@@ -944,7 +727,7 @@ const Changelog = styled.div`
     pre {
         margin: 0 0 10px;
         padding: 10px 12px;
-        border-radius: 8px;
+        border-radius: var(--radius-md);
         background: var(--surface-deep);
         overflow-x: auto;
 
@@ -998,24 +781,13 @@ const Tabs = styled.div`
     border-bottom: 1px solid var(--border);
 `;
 
-const Tab = styled.button<{ $active: boolean }>`
+const Tab = styled.button.attrs<{ $active: boolean }>((props) => ({
+    className: props.$active ? "nav-item is-active" : "nav-item",
+}))`
     display: inline-flex;
-    align-items: center;
     gap: 6px;
     padding: 8px 14px;
-    border: none;
-    border-radius: 8px;
-    background: ${(props) => (props.$active ? "rgba(59, 130, 246, 0.18)" : "transparent")};
-    color: ${(props) => (props.$active ? "var(--accent-soft)" : "var(--text-secondary)")};
     font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-
-    &:hover {
-        background: ${(props) => (props.$active ? "rgba(59, 130, 246, 0.24)" : "var(--border-faint)")};
-        color: var(--text-primary);
-    }
 `;
 
 const CatalogList = styled.div`
@@ -1027,14 +799,11 @@ const CatalogList = styled.div`
     padding-right: 4px;
 `;
 
-const CatalogItem = styled.div`
+const CatalogItem = styled.div.attrs({className: "card--flat card--static"})`
     display: flex;
     flex-direction: column;
     gap: 6px;
     padding: 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface-dim);
 `;
 
 const CatalogItemHead = styled.div`
@@ -1050,20 +819,13 @@ const CatalogName = styled.span`
     color: var(--text-primary);
 `;
 
-const CatalogDescription = styled.span`
-    font-size: 0.78rem;
-    line-height: 1.5;
-    color: var(--text-secondary);
-`;
-
-const FormatNote = styled.div`
+const FormatNote = styled.div.attrs({className: "card--flat card--static"})`
     display: flex;
     flex-direction: column;
     gap: 4px;
     padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid rgba(59, 130, 246, 0.25);
-    background: rgba(59, 130, 246, 0.08);
+    border-color: var(--accent-line);
+    background: var(--accent-tint);
     font-size: 0.78rem;
     line-height: 1.55;
     color: var(--text-soft);
@@ -1080,10 +842,6 @@ const FieldLabel = styled.label`
     gap: 6px;
     font-size: 0.8rem;
     color: var(--text-secondary);
-`;
-
-const DialogInput = styled(ListInput)`
-    width: 100%;
 `;
 
 /** The status line shown in the update window. */
@@ -2722,7 +2480,7 @@ export const SettingsPage: React.FC = () => {
                                                 </GhostButton>
                                             )}
                                         </CatalogItemHead>
-                                        <CatalogDescription>{t(entry.descriptionKey)}</CatalogDescription>
+                                        <InfoText>{t(entry.descriptionKey)}</InfoText>
                                         <FilterUrl>{entry.url}</FilterUrl>
                                     </CatalogItem>
                                 ))}
@@ -2731,13 +2489,13 @@ export const SettingsPage: React.FC = () => {
                             <>
                                 <FieldLabel>
                                     {t("settings.filter_name")}
-                                    <DialogInput value={newFilterName} placeholder={t("settings.filter_name_placeholder")}
-                                                 onChange={(event) => setNewFilterName(event.target.value)}/>
+                                    <ListInput value={newFilterName} placeholder={t("settings.filter_name_placeholder")}
+                                               onChange={(event) => setNewFilterName(event.target.value)}/>
                                 </FieldLabel>
                                 <FieldLabel>
                                     {t("settings.filter_url")}
-                                    <DialogInput value={newFilterUrl} placeholder={t("settings.filter_url_placeholder")}
-                                                 onChange={(event) => setNewFilterUrl(event.target.value)}/>
+                                    <ListInput value={newFilterUrl} placeholder={t("settings.filter_url_placeholder")}
+                                               onChange={(event) => setNewFilterUrl(event.target.value)}/>
                                 </FieldLabel>
                                 <ButtonRow>
                                     {isFilterAdded(newFilterUrl) ? (

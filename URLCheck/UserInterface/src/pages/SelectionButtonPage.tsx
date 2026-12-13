@@ -1,19 +1,8 @@
 import React, {useEffect, useState} from "react";
-import styled, {keyframes} from "styled-components";
+import styled from "styled-components";
 import {hideSelectionButton, showPopup} from "../api/system";
 import {Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {LogoIcon} from "../components/Icons";
-
-const popIn = keyframes`
-    from {
-        opacity: 0;
-        transform: scale(0.85);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-`;
 
 /**
  * Centres the button in the window, which is a little larger than the button so the window's round
@@ -25,7 +14,6 @@ const Root = styled.div`
     height: 100%;
     align-items: center;
     justify-content: center;
-    background: transparent;
 `;
 
 /**
@@ -33,7 +21,7 @@ const Root = styled.div`
  * obvious without a label. It is a little smaller than the window so its shadow has room inside the
  * window's round clip, which trims anything drawn outside the circle.
  */
-const Button = styled.button`
+const Button = styled.button.attrs({className: "brand-fill anim-pop-in"})`
     display: flex;
     box-sizing: border-box;
     width: calc(100% - 8px);
@@ -43,10 +31,8 @@ const Button = styled.button`
     padding: 0;
     border: 1px solid var(--border-hover);
     border-radius: 50%;
-    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
     cursor: pointer;
     box-shadow: 0 0 5px var(--shadow);
-    animation: ${popIn} 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     transition: filter 0.15s ease;
 
     &:hover {
