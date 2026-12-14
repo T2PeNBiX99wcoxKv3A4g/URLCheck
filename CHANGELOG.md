@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.24.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.17..v1.24.0) - 2026-12-13
+
+### ⛰️  Features
+
+- *(ui)* Draw tooltips in-app instead of leaving them to the engine - ([931639a](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/931639a0d613d8e4659c5cbf9f622e6e5f27a566))
+
+### 🚜 Refactor
+
+- *(ui)* Move duplicated styles into the global stylesheet - ([0c170ad](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/0c170ad2913295fd29925002a40c5a6db3e273c0))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([05d809e](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/05d809ed520a16d52b8facc10e0fdf47f8f0bd0f))
+
+
 ## [1.23.17](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.16..v1.23.17) - 2026-12-12
 
 ### 🐛 Bug Fixes
