@@ -88,14 +88,16 @@
              target framework, so reference the SDK assemblies directly and ship them with the app.
              The pack is a DotnetPlatform package, which NuGet refuses as a PackageReference, and
              PackageDownload takes one exact version; the hint paths need that same version. This is
-             the one dependency that has to name a version. -->
+             the one dependency that has to name a version. The path is combined rather than
+             concatenated because $(NuGetPackageRoot) is written without a trailing separator, and a
+             bare join would produce "...\packagesmicrosoft.windows.sdk.net.ref\...". -->
         <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[10.0.28000.87]" />
         <Reference Include="Microsoft.Windows.SDK.NET">
-            <HintPath>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref\10.0.28000.87\lib\net9.0\Microsoft.Windows.SDK.NET.dll</HintPath>
+            <HintPath>$([System.IO.Path]::Combine('$(NuGetPackageRoot)', 'microsoft.windows.sdk.net.ref', '10.0.28000.87', 'lib', 'net9.0', 'Microsoft.Windows.SDK.NET.dll'))</HintPath>
             <Private>true</Private>
         </Reference>
         <Reference Include="WinRT.Runtime">
-            <HintPath>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref\10.0.28000.87\lib\net9.0\WinRT.Runtime.dll</HintPath>
+            <HintPath>$([System.IO.Path]::Combine('$(NuGetPackageRoot)', 'microsoft.windows.sdk.net.ref', '10.0.28000.87', 'lib', 'net9.0', 'WinRT.Runtime.dll'))</HintPath>
             <Private>true</Private>
         </Reference>
     </ItemGroup>
