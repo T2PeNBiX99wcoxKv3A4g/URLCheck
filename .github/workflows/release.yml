@@ -12,6 +12,7 @@ on:
       - "README.*.md"
       - "Lua/**"
       - "Site/**"
+      - "scripts/**"
       - ".gitignore"
       - "LICENSE*"
       - ".github/workflows/dependabot-auto-merge.yml"
