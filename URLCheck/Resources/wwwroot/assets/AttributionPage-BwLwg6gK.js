@@ -1,4 +1,4 @@
-import{a as e,i as t,n,r,t as i}from"./index-D0aAFGws.js";var a=e(t(),1),o=[{name:`@codemirror/commands`,version:`6.11.2`,license:`MIT`,text:`MIT License
+import{a as e,i as t,n,r,t as i}from"./index-DQOfHj4h.js";var a=e(t(),1),o=[{name:`@codemirror/commands`,version:`6.11.2`,license:`MIT`,text:`MIT License
 
 Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 
@@ -5332,21 +5332,17 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`}],s=n(),c=r.div.attrs({className:`dialog`})`
     width: min(920px, 100%);
     max-height: min(680px, 100%);
-`,l=r.header`
-    display: flex;
+`,l=r.header.attrs({className:`panel-header`})`
     align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
-    flex-shrink: 0;
     padding: 18px 22px;
-    border-bottom: 1px solid var(--border);
 `,u=r.p.attrs({className:`page-subtitle`})`
     margin-top: 6px;
     max-width: 620px;
 `,d=r.button.attrs({className:`btn btn--icon is-danger`})`
     width: 30px;
     height: 30px;
-    flex-shrink: 0;
 `,f=r.div`
     display: flex;
     flex: 1;

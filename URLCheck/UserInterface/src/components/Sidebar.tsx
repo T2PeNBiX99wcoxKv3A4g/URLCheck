@@ -57,10 +57,6 @@ const FooterSection = styled.div`
     gap: 8px;
 `;
 
-const VersionLabel = styled.span.attrs({className: "caption"})`
-    font-family: var(--font-mono);
-`;
-
 /** Sits beside the version when a newer release exists, and opens its page when clicked. */
 const UpdateDot = styled.button.attrs({className: "dot dot--warn dot--pulse"})`
     padding: 0;
@@ -116,7 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({currentTab, onSelectTab}) => {
             </NavList>
 
             <FooterSection>
-                <VersionLabel>{version ? `v${version}` : "…"}</VersionLabel>
+                <span className="caption caption--mono">{version ? `v${version}` : "…"}</span>
                 {debug && <span className="badge badge--warning" title="Debug build">DEBUG</span>}
                 {update?.available && (
                     <UpdateDot

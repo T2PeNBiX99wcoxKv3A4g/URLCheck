@@ -349,6 +349,18 @@ html.window-rounded body {
   }
 }
 
+// A small note or section body dropping into place; the popup uses it for its inline panels.
+@keyframes uc-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes uc-pop-in {
   from {
     opacity: 0;
@@ -401,6 +413,17 @@ html.window-rounded body {
 .card:hover:not(.card--static) {
   border-color: var(--border-hover);
   box-shadow: var(--elev-2);
+}
+
+// The base surface behind every window; the popup lifts the glow one step for its compact frame.
+.window-backdrop {
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(circle at 50% 0%, var(--accent-faint), transparent 70%);
+  color: var(--text-primary);
+}
+
+.window-backdrop--popup {
+  background-image: radial-gradient(circle at 50% 0%, var(--accent-tint), transparent 70%);
 }
 
 // A card whose children provide their own padding (a table, a list) and must not scroll out of it.
@@ -603,8 +626,21 @@ html.window-rounded body {
   background: var(--danger-tint-strong);
 }
 
+.btn--warning {
+  border-color: var(--warning-line);
+  background: var(--warning-tint);
+  color: var(--warning);
+}
+
+.btn--warning:hover:not(:disabled) {
+  border-color: var(--warning-line-hover);
+  background: var(--warning-tint-hover);
+  color: var(--warning);
+}
+
 // A button-shaped icon with no frame until it is hovered.
 .btn--icon {
+  flex-shrink: 0;
   gap: 0;
   padding: 4px;
   border-color: transparent;
@@ -750,6 +786,11 @@ html.window-rounded body {
   background: var(--input-focus);
 }
 
+.input--grow {
+  flex: 1;
+  min-width: 0;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Feedback
 // ---------------------------------------------------------------------------------------------
@@ -873,6 +914,20 @@ html.window-rounded body {
 
 .note--danger {
   color: var(--danger);
+}
+
+// A compact inline callout (warning note or failed-script banner): smaller text, top-aligned icon
+// and a wrapping message. The container's note/banner modifier still supplies its colours.
+.callout-compact {
+  align-items: flex-start;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  animation: uc-note-in 0.15s ease;
+
+  > span {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1002,6 +1057,14 @@ html.window-rounded body {
   animation: uc-dialog-in 0.22s var(--ease-out);
 }
 
+// A pane or dialog header: a horizontal strip closed off from its body by the shared border.
+.panel-header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+
 // The custom tooltip. components/TooltipLayer moves every `title` in the document here as
 // `data-tooltip`, so one panel serves the whole interface and the engine's own box never appears.
 // It sits on the window instead of replacing it, so it is darker than a panel and does not take the
@@ -1070,6 +1133,15 @@ html.window-rounded body {
   font-weight: 700;
 }
 
+// Uppercase heading shared by list panel headers and table column headers.
+.list-heading {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
 .caption {
   color: var(--text-muted);
   font-size: 0.75rem;
@@ -1079,9 +1151,41 @@ html.window-rounded body {
   font-family: var(--font-mono);
 }
 
+// Small monospace metadata: a URL, path or address that may need to wrap.
+.mono-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Utilities
 // ---------------------------------------------------------------------------------------------
+
+// Shared flex skeletons; each component keeps only its own gap, padding and wrapping.
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+// A compact glyph cell that sits beside a row and warns without taking up the row's text space.
+.warning-glyph {
+  display: grid;
+  place-items: center;
+  color: var(--warning);
+  flex-shrink: 0;
+}
 
 // Long URLs are the normal case here, so the three ways of letting one fit are shared rather than
 // re-declared per row.

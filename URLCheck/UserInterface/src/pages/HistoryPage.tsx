@@ -30,12 +30,7 @@ const Table = styled.table`
         text-align: left;
         padding: 12px 18px;
         background: var(--surface-soft);
-        color: var(--text-secondary);
-        font-weight: 600;
-        font-size: 0.8rem;
         border-bottom: 1px solid var(--border);
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
     }
 
     td {
@@ -190,8 +185,8 @@ export const HistoryPage: React.FC = () => {
                 <Table>
                     <thead>
                     <tr>
-                        <th style={{width: "200px"}}>{t("history.timestamp")}</th>
-                        <th>{t("history.url")}</th>
+                        <th className="list-heading" style={{width: "200px"}}>{t("history.timestamp")}</th>
+                        <th className="list-heading">{t("history.url")}</th>
                     </tr>
                     </thead>
                     <tbody>

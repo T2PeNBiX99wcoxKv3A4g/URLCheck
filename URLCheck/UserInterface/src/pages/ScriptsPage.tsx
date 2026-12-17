@@ -447,9 +447,9 @@ export const ScriptsPage: React.FC = () => {
                                     <UpdateDot $changed title={t("scripts.update_changed")}/>
                                 )}
                                 {script.error && (
-                                    <Problem title={t(script.error as LocalizationKey)}>
+                                    <span className="warning-glyph" title={t(script.error as LocalizationKey)}>
                                         <AlertTriangleIcon size={14}/>
-                                    </Problem>
+                                    </span>
                                 )}
                             </ListItem>
                         ))}
@@ -561,9 +561,9 @@ export const ScriptsPage: React.FC = () => {
                                     )}
                                     {selectedScript?.version && <Version>v{selectedScript.version}</Version>}
                                     {gone && (
-                                        <Gone title={t("scripts.file_gone")}>
+                                        <span className="warning-glyph" title={t("scripts.file_gone")}>
                                             <AlertTriangleIcon size={14}/>
-                                        </Gone>
+                                        </span>
                                     )}
                                     {dirty && <span className="dot dot--sm dot--warn" title={t("settings.unsaved")}/>}
                                     <GhostButton
@@ -700,18 +700,9 @@ const ListPane = styled.section.attrs({className: "card card--flush card--static
     flex-shrink: 0;
 `;
 
-const ListHeader = styled.div`
-    display: flex;
-    align-items: center;
+const ListHeader = styled.div.attrs({className: "panel-header list-heading"})`
     gap: 8px;
     padding: 12px 14px;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    flex-shrink: 0;
 `;
 
 const Spacer = styled.div`
@@ -728,9 +719,7 @@ const Folder = styled.span.attrs({className: "truncate"})`
     max-width: 110px;
 `;
 
-const List = styled.div`
-    display: flex;
-    flex-direction: column;
+const List = styled.div.attrs({className: "stack"})`
     gap: 4px;
     flex: 1;
     min-height: 0;
@@ -739,19 +728,6 @@ const List = styled.div`
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-hover) transparent;
-
-    &::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: var(--scrollbar-hover);
-        border-radius: var(--radius-xs);
-    }
-
-    &::-webkit-scrollbar-thumb:hover {
-        background: var(--scrollbar-hover);
-    }
 `;
 
 /** The row look, the active wash and the hover are `.nav-item`; only the row geometry is local. */
@@ -764,18 +740,8 @@ const ListItem = styled.button.attrs<{ $active: boolean }>((props) => ({
     overflow: hidden;
 `;
 
-const Problem = styled.span`
-    display: grid;
-    place-items: center;
-    color: var(--warning);
-    flex-shrink: 0;
-`;
-
 /** The script name takes the room the version and the icon do not need. */
-const NameText = styled.span.attrs({className: "truncate"})`
-    flex: 1;
-    min-width: 0;
-`;
+const NameText = styled.span.attrs({className: "truncate grow"})``;
 
 const Version = styled.span`
     flex-shrink: 0;
@@ -800,14 +766,11 @@ const Dock = styled.div.attrs({className: "glass--strong"})`
     box-shadow: var(--elev-3);
 `;
 
-const DockStack = styled.div`
-    display: flex;
-    flex-direction: column;
+const DockStack = styled.div.attrs({className: "stack"})`
     gap: 8px;
 `;
 
-const DockRow = styled.div`
-    display: flex;
+const DockRow = styled.div.attrs({className: "row"})`
     gap: 8px;
 `;
 
@@ -828,46 +791,28 @@ const EditorCard = styled.section.attrs({className: "card card--flush card--stat
     min-height: 0;
 `;
 
-const EditorHeader = styled.div`
-    display: flex;
-    align-items: center;
+const EditorHeader = styled.div.attrs({className: "panel-header"})`
     gap: 10px;
     padding: 10px 14px;
-    border-bottom: 1px solid var(--border);
     color: var(--text-secondary);
-    flex-shrink: 0;
 `;
 
-const Name = styled.strong.attrs({className: "truncate"})`
-    flex: 1;
+const Name = styled.strong.attrs({className: "truncate grow"})`
     font-size: 0.85rem;
     color: var(--text-primary);
 `;
 
-const RenameInput = styled.input.attrs({className: "input input--sm input--mono"})`
-    flex: 1;
-    min-width: 0;
+const RenameInput = styled.input.attrs({className: "input input--sm input--mono input--grow"})`
     font-size: 0.82rem;
 `;
 
-const Gone = styled.span`
-    display: grid;
-    place-items: center;
-    color: var(--warning);
-    flex-shrink: 0;
-`;
-
-const TestBar = styled.div`
-    display: flex;
+const TestBar = styled.div.attrs({className: "panel-header"})`
+    align-items: stretch;
     gap: 8px;
     padding: 10px 14px;
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
 `;
 
-const TestInput = styled.input.attrs({className: "input input--sm input--mono"})`
-    flex: 1;
-    min-width: 0;
+const TestInput = styled.input.attrs({className: "input input--sm input--mono input--grow"})`
     font-size: 0.78rem;
 `;
 
@@ -885,8 +830,7 @@ const TestOutput = styled.div<{ $error: boolean }>`
     font-size: 0.75rem;
 `;
 
-const ResultRow = styled.div`
-    display: flex;
+const ResultRow = styled.div.attrs({className: "row"})`
     gap: 8px;
     align-items: baseline;
 `;
@@ -911,12 +855,9 @@ const Logs = styled.section.attrs({className: "card card--flush card--static"})`
     flex-shrink: 0;
 `;
 
-const LogHeader = styled.div`
-    display: flex;
-    align-items: center;
+const LogHeader = styled.div.attrs({className: "panel-header"})`
     justify-content: space-between;
     padding: 8px 14px;
-    border-bottom: 1px solid var(--border);
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-primary);

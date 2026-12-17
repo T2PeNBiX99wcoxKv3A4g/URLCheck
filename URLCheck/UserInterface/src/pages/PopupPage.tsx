@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useReducer, useRef, useState} from "react";
-import styled, {css, keyframes} from "styled-components";
+import styled, {css} from "styled-components";
 import {BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
 import type {SettingsPayload} from "../api/settings";
 import {onPushedEvent} from "../api/events";
@@ -114,26 +114,12 @@ function pathFrom(target: URL | null): string {
 
 /* ------------------------------------------------------------------- styled */
 
-const fadeIn = keyframes`
-    from {
-        opacity: 0;
-        transform: translateY(-4px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-`;
-
-const Root = styled.div<{ $borderless: boolean }>`
+const Root = styled.div.attrs({className: "window-backdrop window-backdrop--popup"})<{ $borderless: boolean }>`
     min-height: 100vh;
-    background-color: var(--bg-primary);
-    background-image: radial-gradient(circle at 50% 0%, var(--accent-tint), transparent 70%);
-    color: var(--text-primary);
     border-radius: ${(p) => (p.$borderless ? "var(--radius-md)" : "0")};
     box-shadow: ${(p) => (p.$borderless ? "inset 0 0 0 1px var(--border-strong)" : "none")};
     overflow: hidden;
-    animation: ${fadeIn} 0.24s var(--ease-out);
+    animation: uc-note-in 0.24s var(--ease-out);
 `;
 
 const TopBar = styled.div`
@@ -151,9 +137,7 @@ const CloseButton = styled.button.attrs({className: "btn btn--icon is-danger"})`
     line-height: 1;
 `;
 
-const Content = styled.div`
-    display: flex;
-    flex-direction: column;
+const Content = styled.div.attrs({className: "stack"})`
     gap: 8px;
     padding: 0 12px 12px;
 `;
@@ -177,43 +161,22 @@ const UrlInput = styled.input.attrs({className: "input input--sm input--mono"})<
 `;
 
 /** Everything that is wrong with this URL, one line each. */
-const WarningList = styled.div`
-    display: flex;
-    flex-direction: column;
+const WarningList = styled.div.attrs({className: "stack"})`
     gap: 4px;
     margin-top: -4px;
 `;
 
-const Warning = styled.div.attrs({className: "note note--warning"})`
-    align-items: flex-start;
-    font-size: 0.74rem;
-    line-height: 1.35;
-    animation: ${fadeIn} 0.15s ease;
-
+const Warning = styled.div.attrs({className: "note note--warning callout-compact"})`
     svg {
         flex: none;
         margin-top: 1px;
     }
-
-    span {
-        flex: 1;
-        overflow-wrap: anywhere;
-    }
 `;
 
 /** A script failed on this URL; the popup shows it rather than pretending the URL was handled. */
-const ScriptProblem = styled.div.attrs({className: "banner banner--danger"})`
-    align-items: flex-start;
+const ScriptProblem = styled.div.attrs({className: "banner banner--danger callout-compact"})`
     gap: 6px;
     padding: 8px 10px;
-    font-size: 0.74rem;
-    line-height: 1.35;
-    animation: ${fadeIn} 0.15s ease;
-
-    span {
-        flex: 1;
-        overflow-wrap: anywhere;
-    }
 
     button {
         border: 0;
@@ -225,10 +188,8 @@ const ScriptProblem = styled.div.attrs({className: "banner banner--danger"})`
     }
 `;
 
-const Toolbar = styled.div`
+const Toolbar = styled.div.attrs({className: "row"})`
     position: relative;
-    display: flex;
-    align-items: center;
     justify-content: center;
     gap: 5px;
 `;
@@ -288,40 +249,26 @@ const StatusPill = styled.button<{ $tone: "idle" | "ok" | "info" | "error" }>`
                                     : "var(--text-secondary)"};
 `;
 
-const Actions = styled.div`
-    display: flex;
+const Actions = styled.div.attrs({className: "row"})`
     flex-wrap: wrap;
-    align-items: center;
     justify-content: center;
     gap: 6px;
 `;
 
 /* `.btn--sm` gives every action the same 30px height as the status pill, whatever the language;
-   the accent variant keeps its warning tone instead of the shared ghost look. */
-const ActionButton = styled.button.attrs({className: "btn btn--ghost btn--sm"})<{ $accent?: boolean }>`
+   the accent variant switches to the shared warning button tone. */
+const ActionButton = styled.button.attrs<{ $accent?: boolean }>((p) => ({
+    className: p.$accent ? "btn btn--warning btn--sm" : "btn btn--ghost btn--sm",
+}))`
     gap: 5px;
     font-size: 0.76rem;
-
-    ${(p) => p.$accent && css`
-        border-color: var(--warning-line);
-        background: var(--warning-tint);
-        color: var(--warning);
-
-        &:hover:not(:disabled) {
-            border-color: var(--warning-line-hover);
-            background: var(--warning-tint-hover);
-            color: var(--warning);
-        }
-    `}
 `;
 
 const Section = styled.div.attrs({className: "card--flat card--static"})`
     overflow: hidden;
 `;
 
-const SectionHeader = styled.div`
-    display: flex;
-    align-items: center;
+const SectionHeader = styled.div.attrs({className: "row"})`
     gap: 6px;
     padding: 4px 6px 4px 10px;
 `;
@@ -347,17 +294,10 @@ const SectionToggle = styled.button`
     }
 `;
 
-const HeaderAction = styled.button.attrs({className: "btn btn--icon"})`
-    flex-shrink: 0;
-`;
+const HeaderAction = styled.button.attrs({className: "btn btn--icon"})``;
 
 /** The same glyph button, but it deletes, so its hover is the destructive tone. */
-const ClearAction = styled(HeaderAction)`
-    &:hover:not(:disabled) {
-        color: var(--danger);
-        background: var(--danger-tint);
-    }
-`;
+const ClearAction = styled.button.attrs({className: "btn btn--icon is-danger"})``;
 
 const Chevron = styled.span<{ $open: boolean }>`
     display: inline-block;
@@ -380,7 +320,7 @@ const SectionBody = styled.div`
     display: flex;
     flex-direction: column;
     padding: 0 10px 7px;
-    animation: ${fadeIn} 0.15s ease;
+    animation: uc-note-in 0.15s ease;
 `;
 
 const Row = styled.div`
@@ -442,20 +382,16 @@ const RemoveParam = styled.button`
     }
 `;
 
-const Footer = styled.div`
+const Footer = styled.div.attrs({className: "stack"})`
     position: relative;
-    display: flex;
-    flex-direction: column;
     align-items: center;
     gap: 8px;
     margin-top: 4px;
 `;
 
 /** One centred row of footer actions; wraps instead of squeezing a narrow popup. */
-const FooterRow = styled.div`
-    display: flex;
+const FooterRow = styled.div.attrs({className: "row"})`
     flex-wrap: wrap;
-    align-items: center;
     justify-content: center;
     gap: 7px;
     width: 100%;

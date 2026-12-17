@@ -17,9 +17,7 @@ const InputForm = styled.form`
     gap: 12px;
 `;
 
-const Presets = styled.div`
-    display: flex;
-    align-items: center;
+const Presets = styled.div.attrs({className: "row"})`
     gap: 8px;
     flex-wrap: wrap;
 `;
@@ -36,9 +34,7 @@ const BannerText = styled.div`
     gap: 6px;
 `;
 
-const BannerTitle = styled.span`
-    display: flex;
-    align-items: center;
+const BannerTitle = styled.span.attrs({className: "row"})`
     gap: 8px;
     font-size: 0.95rem;
     font-weight: 700;

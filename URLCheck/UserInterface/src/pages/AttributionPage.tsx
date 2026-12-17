@@ -13,14 +13,11 @@ const Panel = styled.div.attrs({className: "dialog"})`
     max-height: min(680px, 100%);
 `;
 
-const Header = styled.header`
-    display: flex;
+const Header = styled.header.attrs({className: "panel-header"})`
     align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
-    flex-shrink: 0;
     padding: 18px 22px;
-    border-bottom: 1px solid var(--border);
 `;
 
 const Intro = styled.p.attrs({className: "page-subtitle"})`
@@ -31,7 +28,6 @@ const Intro = styled.p.attrs({className: "page-subtitle"})`
 const CloseButton = styled.button.attrs({className: "btn btn--icon is-danger"})`
     width: 30px;
     height: 30px;
-    flex-shrink: 0;
 `;
 
 const Body = styled.div`

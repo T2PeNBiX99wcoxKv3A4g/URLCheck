@@ -8,14 +8,12 @@ import {Header} from "./components/Header";
 import {TitleBar} from "./components/TitleBar";
 import {ErrorBoundary} from "./components/ErrorBoundary";
 
-const AppContainer = styled.div<{ $rounded: boolean }>`
+const AppContainer = styled.div.attrs({className: "window-backdrop"})<{ $rounded: boolean }>`
     display: flex;
     flex-direction: column;
     width: 100vw;
     height: 100vh;
     overflow: hidden;
-    background-color: var(--bg-primary);
-    background-image: radial-gradient(circle at 50% 0%, var(--accent-faint), transparent 70%);
 
     /* GTK gives an undecorated window no frame at all, so the corners and the border are drawn
        here; the window itself is transparent behind them. The fill and the clipping are load-bearing

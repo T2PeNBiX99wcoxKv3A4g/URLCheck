@@ -101,9 +101,7 @@ const AttributionPage = React.lazy(() =>
     import("./AttributionPage").then((module) => ({default: module.AttributionPage}))
 );
 
-const SettingRow = styled.div`
-    display: flex;
-    align-items: center;
+const SettingRow = styled.div.attrs({className: "row"})`
     justify-content: space-between;
     gap: 20px;
 
@@ -113,9 +111,7 @@ const SettingRow = styled.div`
     }
 `;
 
-const SettingInfo = styled.div`
-    display: flex;
-    flex-direction: column;
+const SettingInfo = styled.div.attrs({className: "stack"})`
     gap: 4px;
 `;
 
@@ -125,10 +121,7 @@ const SettingLabel = styled.span`
     color: var(--text-primary);
 `;
 
-const SettingDescription = styled.span`
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-`;
+const SettingDescription = styled.span.attrs({className: "page-subtitle"})``;
 
 const StyledRange = styled.div`
     display: flex;
@@ -318,18 +311,10 @@ const Section = styled(StackCard)`
 
 const PulseDot = styled.span.attrs({className: "dot dot--warn dot--pulse"})``;
 
-const FileInfo = styled.div`
-    display: flex;
-    flex-direction: column;
+const FileInfo = styled.div.attrs({className: "stack"})`
     gap: 4px;
     font-size: 0.75rem;
     color: var(--text-muted);
-
-    code {
-        color: var(--text-secondary);
-        font-family: var(--font-mono);
-        word-break: break-all;
-    }
 `;
 
 /** A quiet link at the very bottom of the page, opening the open-source notices. */
@@ -341,16 +326,12 @@ const AttributionLink = styled.button.attrs({className: "link-button link-button
     font-size: 0.78rem;
 `;
 
-const ListEditor = styled.div`
-    display: flex;
-    flex-direction: column;
+const ListEditor = styled.div.attrs({className: "stack"})`
     gap: 10px;
 `;
 
-const ListRow = styled.div`
-    display: flex;
+const ListRow = styled.div.attrs({className: "row"})`
     flex-wrap: wrap;
-    align-items: center;
     gap: 8px;
 `;
 
@@ -363,19 +344,16 @@ const ListInput = styled.input.attrs({className: "input input--sm"})`
     &.path {
         flex: 2 1 220px;
         min-width: 0;
-        font-family: var(--font-mono);
     }
 
     &.args {
         flex: 1 1 120px;
         min-width: 0;
-        font-family: var(--font-mono);
     }
 
     &.port {
         width: 90px;
         flex-shrink: 0;
-        font-family: var(--font-mono);
     }
 `;
 
@@ -395,7 +373,6 @@ const DangerGhostButton = styled.button.attrs({className: "btn btn--danger"})`
 `;
 
 const IconOnlyButton = styled.button.attrs({className: "btn btn--icon is-danger"})`
-    flex-shrink: 0;
     transition: var(--transition-control), transform 0.15s ease;
 
     &:hover {
@@ -407,9 +384,7 @@ const IconOnlyButton = styled.button.attrs({className: "btn btn--icon is-danger"
     }
 `;
 
-const ButtonRow = styled.div`
-    display: flex;
-    align-items: center;
+const ButtonRow = styled.div.attrs({className: "row"})`
     gap: 10px;
     flex-wrap: wrap;
 `;
@@ -454,9 +429,7 @@ const Checkbox = styled.input.attrs({type: "checkbox"})`
     }
 `;
 
-const FilterList = styled.div`
-    display: flex;
-    flex-direction: column;
+const FilterList = styled.div.attrs({className: "stack"})`
     gap: 10px;
 `;
 
@@ -468,12 +441,8 @@ const FilterRow = styled.div.attrs({className: "card--flat"})`
     transition: var(--transition-surface);
 `;
 
-const FilterBody = styled.div`
-    display: flex;
-    flex-direction: column;
+const FilterBody = styled.div.attrs({className: "stack grow"})`
     gap: 4px;
-    flex: 1;
-    min-width: 0;
 `;
 
 const FilterName = styled.span`
@@ -484,9 +453,7 @@ const FilterName = styled.span`
 `;
 
 /** A paired device's name, preceded by its live state dot. */
-const DeviceNameRow = styled.div`
-    display: flex;
-    align-items: center;
+const DeviceNameRow = styled.div.attrs({className: "row"})`
     gap: 8px;
 `;
 
@@ -495,19 +462,11 @@ const StatusDot = styled.span.attrs<{ $online: boolean }>((props) => ({
     className: props.$online ? "dot dot--ok" : "dot",
 }))``;
 
-const FilterUrl = styled.span.attrs({className: "caption break-all"})`
-    font-family: var(--font-mono);
-`;
+const FilterUrl = styled.span.attrs({className: "caption caption--mono break-all"})``;
 
 /** One extra fallback address of a paired device, with its remove button. */
-const AddressRow = styled.div`
-    display: flex;
-    align-items: center;
+const AddressRow = styled.div.attrs({className: "row mono-meta"})`
     gap: 4px;
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    word-break: break-all;
 
     span {
         flex: 1;
@@ -516,9 +475,7 @@ const AddressRow = styled.div`
 `;
 
 /** The input + button that adds another address to a paired device. */
-const AddressAddRow = styled.div`
-    display: flex;
-    align-items: center;
+const AddressAddRow = styled.div.attrs({className: "row"})`
     gap: 8px;
     margin-top: 6px;
 `;
@@ -535,9 +492,7 @@ const FilterError = styled.span.attrs({className: "note note--danger"})`
     word-break: break-word;
 `;
 
-const FilterActions = styled.div`
-    display: flex;
-    align-items: center;
+const FilterActions = styled.div.attrs({className: "row"})`
     gap: 6px;
     flex-shrink: 0;
 `;
@@ -779,11 +734,9 @@ const Changelog = styled.div.attrs({className: "card--flat card--static wrap-any
     }
 `;
 
-const Tabs = styled.div`
-    display: flex;
+const Tabs = styled.div.attrs({className: "panel-header"})`
     gap: 6px;
     padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
 `;
 
 const Tab = styled.button.attrs<{ $active: boolean }>((props) => ({
@@ -795,9 +748,7 @@ const Tab = styled.button.attrs<{ $active: boolean }>((props) => ({
     font-weight: 600;
 `;
 
-const CatalogList = styled.div`
-    display: flex;
-    flex-direction: column;
+const CatalogList = styled.div.attrs({className: "stack"})`
     gap: 10px;
     max-height: 320px;
     overflow-y: auto;
@@ -841,9 +792,7 @@ const FormatNote = styled.div.attrs({className: "card--flat card--static"})`
     }
 `;
 
-const FieldLabel = styled.label`
-    display: flex;
-    flex-direction: column;
+const FieldLabel = styled.label.attrs({className: "stack"})`
     gap: 6px;
     font-size: 0.8rem;
     color: var(--text-secondary);
@@ -1779,7 +1728,7 @@ export const SettingsPage: React.FC = () => {
                                         onChange={(e) => updateUserAgent(agent.id, {name: e.target.value})}
                                     />
                                     <ListInput
-                                        className="path"
+                                        className="path input--mono"
                                         placeholder={t("settings.user_agent_value_placeholder")}
                                         disabled={busy}
                                         value={agent.value}
@@ -1824,14 +1773,14 @@ export const SettingsPage: React.FC = () => {
                                         onChange={(e) => updateBrowser(browser.id, {name: e.target.value})}
                                     />
                                     <ListInput
-                                        className="path"
+                                        className="path input--mono"
                                         placeholder={t("settings.browser_path_placeholder")}
                                         disabled={busy}
                                         value={browser.executablePath}
                                         onChange={(e) => updateBrowser(browser.id, {executablePath: e.target.value})}
                                     />
                                     <ListInput
-                                        className="args"
+                                        className="args input--mono"
                                         placeholder={t("settings.browser_args_placeholder")}
                                         title={t("settings.browser_args_title")}
                                         disabled={busy}
@@ -1901,7 +1850,7 @@ export const SettingsPage: React.FC = () => {
                                         <SettingDescription>{t("settings.forward_port_description")}</SettingDescription>
                                     </SettingInfo>
                                     <ListInput
-                                        className="port"
+                                        className="port input--mono"
                                         type="number"
                                         disabled={busy}
                                         value={String(settings.forwardPort)}
@@ -1975,7 +1924,7 @@ export const SettingsPage: React.FC = () => {
 
                                             <AddressAddRow>
                                                 <ListInput
-                                                    className="path"
+                                                    className="path input--mono"
                                                     placeholder={t("settings.device_address_placeholder")}
                                                     disabled={!forwardingActive}
                                                     value={addressInputs[device.id] ?? ""}
@@ -2022,14 +1971,14 @@ export const SettingsPage: React.FC = () => {
                             </SettingInfo>
                             <ButtonRow>
                                 <ListInput
-                                    className="path"
+                                    className="path input--mono"
                                     placeholder={t("settings.device_host_placeholder")}
                                     disabled={!forwardingActive}
                                     value={manualHost}
                                     onChange={(event) => setManualHost(event.target.value)}
                                 />
                                 <ListInput
-                                    className="port"
+                                    className="port input--mono"
                                     type="number"
                                     disabled={!forwardingActive}
                                     value={String(manualPort ?? settings.forwardPort)}
@@ -2177,7 +2126,7 @@ export const SettingsPage: React.FC = () => {
                                 </SettingDescription>
                             </SettingInfo>
                             <ListInput
-                                className="port"
+                                className="port input--mono"
                                 type="number"
                                 min={-1}
                                 max={limits?.filterMinutesMax}
@@ -2340,7 +2289,7 @@ export const SettingsPage: React.FC = () => {
                         {logDirectory && (
                             <FileInfo>
                                 <span>{t("settings.logs_location")}</span>
-                                <code>{logDirectory}</code>
+                                <code className="mono-meta">{logDirectory}</code>
                             </FileInfo>
                         )}
                     </Section>
@@ -2367,7 +2316,7 @@ export const SettingsPage: React.FC = () => {
 
             <FileInfo>
                 <span>{t("settings.file_info")}</span>
-                <code>{settingsFilePath || "..."}</code>
+                <code className="mono-meta">{settingsFilePath || "..."}</code>
             </FileInfo>
 
             <AttributionLink type="button" onClick={() => setAttributionOpen(true)}>
