@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.25.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.24.1..v1.25.0) - 2026-12-17
+
+### ⛰️  Features
+
+- *(history)* Pin search controls to the bottom action bar - ([c7a4e0c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/c7a4e0c8136f77d8d4ff18f231696453a4041095))
+
+### 🐛 Bug Fixes
+
+- *(history)* Keep the search card sticky at the top - ([49086fd](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/49086fd6e45728cc7485d18e0ecd049044efda0a))
+
+### 🚜 Refactor
+
+- *(ui)* Move remaining duplicated styles into globals.scss - ([1801cf3](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/1801cf3c4ee5bb2dbe5c54971b588ac1a23265cf))
+- Use shared hosting, SQLite and backend filter catalog - ([f4b554d](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/f4b554d91c2fe672cade32021e51bac4995431e9))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(dependabot)* Align the auto-merge caller with the shared definition - ([0eb51e7](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/0eb51e7f64273453c541900f34d486c961139dcd))
+- Update packages and use shared PhotinoNETUtils helpers - ([cf049c7](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/cf049c7d5096b57cdf438bda6cfea0a7ff96d303))
+- Keep workflow-only pushes out of the release trigger - ([5944a38](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/5944a388a0b98660461c8bfc74dc071032003d5a))
+
+
+## [1.24.1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.24.0..v1.24.1) - 2026-12-14
+
+### 🐛 Bug Fixes
+
+- *(build)* Combine the WinRT reference path instead of concatenating it - ([9f404f3](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/9f404f3206ca3e331e1fce1774c974ea3fddef07))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(scripts)* Add a run-debug script - ([266677c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/266677c7c9873801103016bdc70255ab933d676d))
+- Keep scripts out of the release trigger - ([89a101c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/89a101c40dc3c68bba2c1220b2599803e9a5602d))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([fe9d928](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/fe9d9282f614e0eb88a9cce9f8eb492b70c3980c))
+
+
 ## [1.24.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.23.17..v1.24.0) - 2026-12-13
 
 ### ⛰️  Features
