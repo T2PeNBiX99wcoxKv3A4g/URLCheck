@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useReducer, useRef, useState} from "react";
 import styled, {css, keyframes} from "styled-components";
 import {BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
-import {loadSettings, type SettingsPayload} from "../api/settings";
+import type {SettingsPayload} from "../api/settings";
 import {onPushedEvent} from "../api/events";
 import {openWithBrowser} from "../api/browsers";
 import {type DevicePresence, forwardUrl, getDevicePresence} from "../api/forward";
@@ -11,7 +11,7 @@ import {loadFilterRules} from "../api/filters";
 import {type CompiledRules, compileRules, stripTrackingParams, trackingParamKeys} from "../data/filterRules";
 import {type HostWarning, hostWarnings} from "../data/linkCheck";
 import {readableHost} from "../data/punycode";
-import {type LocalizationKey, Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {type LocalizationKey, loadSettings, Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {
     AlertTriangleIcon,
     CheckCircleIcon,
@@ -670,7 +670,7 @@ export const PopupPage: React.FC = () => {
         let cancelled = false;
         (async () => {
             try {
-                const payload = await loadSettings();
+                const payload = await loadSettings<SettingsPayload>();
                 if (cancelled) return;
                 setBrowsers(payload.settings.browsers);
                 setUserAgents(payload.settings.userAgents);

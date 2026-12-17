@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
-import {type ThemeMode, useTheme} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
-import {loadSettings, type SettingsPayload} from "../api/settings";
+import {loadSettings, type ThemeMode, useTheme} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import type {SettingsPayload} from "../api/settings";
 import {onPushedEvent} from "../api/events";
 
 /** Any stored value other than an explicit theme falls back to following the system. */
@@ -17,7 +17,7 @@ export const ThemeRoot: React.FC<{ children: React.ReactNode }> = ({children}) =
     useEffect(() => {
         let cancelled = false;
 
-        loadSettings()
+        loadSettings<SettingsPayload>()
             .then((payload) => {
                 if (!cancelled) setMode(asMode(payload.settings.theme));
             })

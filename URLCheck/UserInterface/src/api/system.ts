@@ -1,8 +1,8 @@
 import {Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 
 /**
- * The app-side system messages the shared bridge does not know about. App info, startup and update
- * calls come straight from `@t2penbix99wcoxkv3a4g/photino-net-utils`.
+ * The app-side system messages the shared bridge does not know about. App info, startup, update
+ * and link-opening calls come straight from `@t2penbix99wcoxkv3a4g/photino-net-utils`.
  */
 export {
     type AppInfo,
@@ -21,6 +21,7 @@ export {
     onUpdateProgress,
     openLogsFolder,
     openReleasesPage,
+    openUrl,
     setStartup,
     startUpdateDownload,
     startupStatus,
@@ -28,19 +29,6 @@ export {
 
 /** Fallback only for the browser preview; the desktop host owns the real release URL. */
 export const RELEASES_URL = "https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/releases/latest";
-
-/**
- * Opens a link in the system's default handler. Most users have a browser registered there; when
- * this app is the handler the URL comes back as a forwarded link and opens the inspection popup.
- */
-export async function openUrl(url: string): Promise<void> {
-    if (!Native.available) {
-        window.open(url, "_blank", "noreferrer");
-        return;
-    }
-
-    await Native.request("system.openUrl", {url});
-}
 
 /** Simulates a link click: asks the backend to open (or navigate) the inspection popup. */
 export async function showPopup(url: string): Promise<void> {
@@ -124,8 +112,6 @@ export function resizePopup(height: number): void {
  * so the UI keeps nagging until it is re-registered.
  */
 export async function isDefaultBrowser(): Promise<boolean> {
-    if (!Native.available) return false;
-
-    const status = await Native.request<ProtocolStatus>("app.protocolStatus");
+    const status = await protocolStatus();
     return status.isDefault && status.pathMatches;
 }

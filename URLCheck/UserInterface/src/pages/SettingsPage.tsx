@@ -29,16 +29,22 @@ import {
 } from "../components/Icons";
 import {PageContainer, SectionTitle, StackCard} from "../components/Layout";
 import {Dropdown} from "../components/Dropdown";
-import {type LocalizationKey, loadStrings, Markdown, Native, type Translate, useLocale, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
-import {AppSettings, BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
 import {
-    emptySettings,
+    type LocalizationKey,
     loadSettings,
+    loadStrings,
+    Markdown,
+    Native,
+    onUpdateChangelog,
+    onUpdateProgress,
     resetSettings,
     saveSettings,
-    type SettingsLimits,
-    type SettingsPayload
-} from "../api/settings";
+    type Translate,
+    useLocale,
+    useTranslation
+} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {AppSettings, BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
+import {emptySettings, type SettingsLimits, type SettingsPayload} from "../api/settings";
 import {detectBrowsers} from "../api/browsers";
 import {
     addDeviceAddress,
@@ -86,7 +92,6 @@ import {
     startupStatus,
     type StartupStatus,
     unregisterProtocols,
-    type UpdateChangelog,
     type UpdateCheck,
     type UpdateProgress
 } from "../api/system";
@@ -1069,23 +1074,11 @@ export const SettingsPage: React.FC = () => {
 
     /* Progress, changelog and the final "ready" event all come from the shared update service. */
     useEffect(() => {
-        return Native.on((message) => {
-            const event = message as { type?: string; data?: unknown };
+        const unsubscribeChangelog = onUpdateChangelog((changelog) => {
+            setUpdateChangelogText(changelog?.text ?? "");
+        });
 
-            if (event.type === "update.changelog") {
-                setUpdateChangelogText((event.data as UpdateChangelog | undefined)?.text ?? "");
-                return;
-            }
-
-            if (event.type === "update.checked") {
-                const check = event.data as UpdateCheck | undefined;
-                if (check) setUpdateResult(check);
-                return;
-            }
-
-            if (event.type !== "update.progress") return;
-
-            const progress = event.data as UpdateProgress | undefined;
+        const unsubscribeProgress = onUpdateProgress((progress) => {
             if (!progress) return;
 
             setUpdateProgress(progress);
@@ -1118,6 +1111,19 @@ export const SettingsPage: React.FC = () => {
                 });
             });
         });
+
+        const unsubscribeChecked = Native.on((message) => {
+            if (message.type !== "update.checked") return;
+
+            const check = message.data as UpdateCheck | undefined;
+            if (check) setUpdateResult(check);
+        });
+
+        return () => {
+            unsubscribeChangelog();
+            unsubscribeProgress();
+            unsubscribeChecked();
+        };
     }, []);
 
     useEffect(() => {
@@ -1164,7 +1170,7 @@ export const SettingsPage: React.FC = () => {
 
         (async () => {
             try {
-                const payload = await loadSettings();
+                const payload = await loadSettings<SettingsPayload>();
                 if (cancelled) return;
 
                 applyPayload(payload);
@@ -1202,7 +1208,7 @@ export const SettingsPage: React.FC = () => {
         setSaving(true);
         setError(null);
         try {
-            const payload = await saveSettings(settings);
+            const payload = await saveSettings<SettingsPayload>(settings);
             applyPayload(payload);
             flashSaved();
             getForwardInfo().then(setForwardInfo).catch(() => setForwardInfo(null));
@@ -1223,7 +1229,7 @@ export const SettingsPage: React.FC = () => {
         setSaving(true);
         setError(null);
         try {
-            const payload = await resetSettings();
+            const payload = await resetSettings<SettingsPayload>();
             applyPayload(payload);
             flashSaved();
             getForwardInfo().then(setForwardInfo).catch(() => setForwardInfo(null));
@@ -1460,7 +1466,7 @@ export const SettingsPage: React.FC = () => {
         setSettings(next);
         setError(null);
         try {
-            const payload = await saveSettings(next);
+            const payload = await saveSettings<SettingsPayload>(next);
             applyPayload(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
@@ -1473,7 +1479,7 @@ export const SettingsPage: React.FC = () => {
         setSettings(next);
         setError(null);
         try {
-            const payload = await saveSettings(next);
+            const payload = await saveSettings<SettingsPayload>(next);
             applyPayload(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
