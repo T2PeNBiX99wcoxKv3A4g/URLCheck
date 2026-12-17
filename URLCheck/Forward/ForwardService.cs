@@ -586,7 +586,7 @@ internal partial class ForwardService
     private static async Task WriteMessageAsync<T>(NetworkStream stream, T message, CancellationToken token)
         where T : class
     {
-        var frame = JsonSerializer.SerializeToUtf8Bytes(message, NativeJson.TypeInfo<T>());
+        var frame = JsonSerializer.SerializeToUtf8Bytes(message, AppJsonContext.TypeInfo<T>());
         await ForwardProtocol.WriteFrameAsync(stream, frame, token);
     }
 
@@ -594,7 +594,7 @@ internal partial class ForwardService
         WriteMessageAsync(stream, new StatusMessage(ForwardProtocol.Status, ok, error), token);
 
     private static T? Deserialize<T>(byte[] frame) where T : class =>
-        JsonSerializer.Deserialize(frame, NativeJson.TypeInfo<T>());
+        JsonSerializer.Deserialize(frame, AppJsonContext.TypeInfo<T>());
 
     private static string HostOf(TcpClient client)
     {

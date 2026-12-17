@@ -83,13 +83,12 @@ internal static class Program
                 }))
                 Log.Warning("The browser environment could not be warmed; it starts with the window instead");
 
-            // One origin for the page, its assets, its calls and its data: the app's own scheme, which
-            // managed code answers request by request. Nothing listens on a port or a socket.
+            // One origin for the page, its assets, its calls and its data: the shared static server
+            // owns the data routes, and the scheme forwards /data to it.
+            using var dataServer = StartDataServer();
 #if DEBUG
             // A Debug build loads the interface from the Vite dev server, which is where hot reload
-            // lives. The data routes cannot come from the scheme there — the page would have to fetch a
-            // different origin — so Vite forwards /data to the small listener this starts.
-            DataPlaneService.DataUrl = DebugDataServer.Start();
+            // lives, and Vite proxies /data to the same static server.
             var appUrl = $"{Constants.DevServerUrl}/index.html?v={AppIdentity.BuildToken}";
 #else
             var appUrl = $"{WindowManager.AppScheme}://app/index.html?v={AppIdentity.BuildToken}";
@@ -128,7 +127,7 @@ internal static class Program
             manager.IconPath = iconPath;
 
             // The page, its assets, its calls and its data all arrive on the app's own scheme.
-            manager.Scheme = AppScheme.Create(Constants.DataDirectory);
+            manager.DataServer = dataServer;
 
             using var appInfo = new AppInfoService(new AppInfoOptions(
                 typeof(Program).Assembly,
@@ -199,6 +198,35 @@ internal static class Program
             PhotinoTray.Hide();
             Logging.Shutdown();
         }
+    }
+
+    /// <summary>Starts the shared static server that answers the data routes.</summary>
+    private static StaticServer StartDataServer()
+    {
+#if DEBUG
+        var server = StaticServer.Start(
+            Constants.DataDirectory,
+            typeof(Program).Assembly,
+            "Resources/wwwroot",
+            DataRoutes.Map,
+            [],
+            scheme: WindowManager.AppScheme,
+            useUnixSocket: false,
+            // Vite's proxy points here, so the dev build fixes the port.
+            port: 3001,
+            relativeDataUrl: true);
+#else
+        var server = StaticServer.Start(
+            Constants.DataDirectory,
+            typeof(Program).Assembly,
+            "Resources/wwwroot",
+            DataRoutes.Map,
+            scheme: WindowManager.AppScheme,
+            useUnixSocket: true);
+#endif
+        DataPlaneService.DataUrl = server.DataUrl;
+        Log.Information("Data routes at {Url}", server.DataUrl);
+        return server;
     }
 
     private static void DispatchUrls(IReadOnlyList<string> args)

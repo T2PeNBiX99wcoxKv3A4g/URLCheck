@@ -65,6 +65,7 @@ import {
 import {onPushedEvent} from "../api/events";
 import {
     addFilterList,
+    type FilterCatalogEntry,
     type FilterListEntry,
     type FilterListsPayload,
     loadFilterLists,
@@ -72,7 +73,6 @@ import {
     setFilterListEnabled,
     updateFilterLists,
 } from "../api/filters";
-import {FILTER_CATALOG} from "../data/filterCatalog";
 import {
     cancelUpdateDownload,
     checkForUpdates,
@@ -962,6 +962,7 @@ export const SettingsPage: React.FC = () => {
     const autoInstallUpdate = useRef(false);
     const [filterLists, setFilterLists] = useState<FilterListEntry[]>([]);
     const [builtinRuleCount, setBuiltinRuleCount] = useState(0);
+    const [filterCatalog, setFilterCatalog] = useState<FilterCatalogEntry[]>([]);
     const [filtersBusy, setFiltersBusy] = useState(false);
     /** The interval field while it is being typed in, so "-1" and an empty box survive a render. */
     const [minutesDraft, setMinutesDraft] = useState<string | null>(null);
@@ -1151,6 +1152,7 @@ export const SettingsPage: React.FC = () => {
     const applyFilterLists = (payload: FilterListsPayload) => {
         setFilterLists(payload.lists);
         setBuiltinRuleCount(payload.builtinRuleCount);
+        setFilterCatalog(payload.catalog);
     };
 
     /** True when a rule file is already installed, so offering to add it again would do nothing. */
@@ -2469,7 +2471,7 @@ export const SettingsPage: React.FC = () => {
 
                         {addTab === "catalog" ? (
                             <CatalogList>
-                                {FILTER_CATALOG.map((entry) => (
+                                {filterCatalog.map((entry) => (
                                     <CatalogItem key={entry.url}>
                                         <CatalogItemHead>
                                             <CatalogName>{entry.name}</CatalogName>

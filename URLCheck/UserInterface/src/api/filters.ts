@@ -1,4 +1,4 @@
-import {Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {type LocalizationKey, Native} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {data} from "./data";
 
 export interface FilterListEntry {
@@ -14,10 +14,20 @@ export interface FilterListEntry {
     error: string | null;
 }
 
+/** One ready-made rule file the backend offers in the "choose from list" dialog. */
+export interface FilterCatalogEntry {
+    name: string;
+    url: string;
+    /** Translation key for the one-line description. */
+    descriptionKey: LocalizationKey;
+}
+
 export interface FilterListsPayload {
     lists: FilterListEntry[];
     /** Rules from the embedded list, which is always active and never listed. */
     builtinRuleCount: number;
+    /** The catalogue comes from the backend, so the interface keeps no URL list of its own. */
+    catalog: FilterCatalogEntry[];
 }
 
 /** One parameter-removal rule, as parsed by the backend from any supported list format. */
@@ -39,7 +49,7 @@ export interface RemoveParamRule {
  * The rules always come from the backend, which owns the embedded built-in file and the downloaded
  * lists. Outside the desktop shell there is nothing to apply, so the popup leaves URLs untouched.
  */
-const NO_LISTS: FilterListsPayload = {lists: [], builtinRuleCount: 0};
+const NO_LISTS: FilterListsPayload = {lists: [], builtinRuleCount: 0, catalog: []};
 
 /** The installed filter lists plus the built-in rule count. */
 export async function loadFilterLists(): Promise<FilterListsPayload> {

@@ -229,8 +229,7 @@ internal static class ForwardClient
     private static async Task WriteAsync<T>(NetworkStream stream, T message, CancellationToken token)
         where T : class
     {
-        var typeInfo = NativeJson.TypeInfo<T>();
-        var frame = JsonSerializer.SerializeToUtf8Bytes(message, typeInfo);
+        var frame = JsonSerializer.SerializeToUtf8Bytes(message, AppJsonContext.TypeInfo<T>());
         await ForwardProtocol.WriteFrameAsync(stream, frame, token);
     }
 
@@ -251,5 +250,5 @@ internal static class ForwardClient
     }
 
     private static T? Deserialize<T>(byte[]? frame) where T : class =>
-        frame is null ? null : JsonSerializer.Deserialize(frame, NativeJson.TypeInfo<T>());
+        frame is null ? null : JsonSerializer.Deserialize(frame, AppJsonContext.TypeInfo<T>());
 }

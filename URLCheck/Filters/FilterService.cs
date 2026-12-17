@@ -26,6 +26,27 @@ internal partial class FilterService
         TypeInfoResolver = AppJsonContext.Default
     };
 
+    /// <summary>Ready-made rule files shown in the settings' "choose from list" dialog.</summary>
+    private static readonly List<FilterCatalogEntry> Catalog =
+    [
+        new(
+            "AdGuard URL Tracking Protection",
+            "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_17_TrackParam/filter.txt",
+            "filters.catalog.adguard_url_tracking"),
+        new(
+            "uBlock Origin – AdGuard URL Tracking Protection",
+            "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy-removeparam.txt",
+            "filters.catalog.ubo_url_tracking"),
+        new(
+            "ClearURLs",
+            "https://rules1.clearurls.xyz/data.minify.json",
+            "filters.catalog.clear_urls"),
+        new(
+            "Firefox – Query Parameter Stripping",
+            "https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/query-stripping/records",
+            "filters.catalog.firefox"),
+    ];
+
     private static readonly HttpClient Client = new()
     {
         Timeout = TimeSpan.FromSeconds(30)
@@ -73,13 +94,16 @@ internal partial class FilterService
         _ => Task.FromResult<NativeResponse?>(null)
     };
 
+    /// <summary>The installed lists, the built-in count and the catalogue offered in the dialog.</summary>
+    private FilterListPayload Payload(List<FilterListEntry> lists) =>
+        new(lists, _builtinRules.Count, Catalog);
+
     private async Task<NativeResponse?> GetAsync(NativeContext context)
     {
         await _gate.WaitAsync();
         try
         {
-            return context.Reply("filters.get.result",
-                new FilterListPayload(await LoadListsAsync(), _builtinRules.Count));
+            return context.Reply("filters.get.result", Payload(await LoadListsAsync()));
         }
         finally
         {
@@ -114,7 +138,7 @@ internal partial class FilterService
             await SaveListsAsync(lists);
             InvalidateRules();
 
-            return context.Reply("filters.add.result", new FilterListPayload(lists, _builtinRules.Count));
+            return context.Reply("filters.add.result", Payload(lists));
         }
         finally
         {
@@ -137,7 +161,7 @@ internal partial class FilterService
             InvalidateRules();
 
             TryDelete(RuleFilePath(id));
-            return context.Reply("filters.remove.result", new FilterListPayload(lists, _builtinRules.Count));
+            return context.Reply("filters.remove.result", Payload(lists));
         }
         finally
         {
@@ -161,7 +185,7 @@ internal partial class FilterService
             await SaveListsAsync(lists);
             InvalidateRules();
 
-            return context.Reply("filters.setEnabled.result", new FilterListPayload(lists, _builtinRules.Count));
+            return context.Reply("filters.setEnabled.result", Payload(lists));
         }
         finally
         {
@@ -184,7 +208,7 @@ internal partial class FilterService
             await SaveListsAsync(lists);
             InvalidateRules();
 
-            return context.Reply("filters.update.result", new FilterListPayload(lists, _builtinRules.Count));
+            return context.Reply("filters.update.result", Payload(lists));
         }
         finally
         {

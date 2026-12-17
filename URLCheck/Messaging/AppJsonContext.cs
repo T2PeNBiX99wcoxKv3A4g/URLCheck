@@ -78,6 +78,8 @@ namespace URLCheck.Messaging;
 [JsonSerializable(typeof(InspectStatusPayload))]
 [JsonSerializable(typeof(FilterListEntry))]
 [JsonSerializable(typeof(List<FilterListEntry>))]
+[JsonSerializable(typeof(FilterCatalogEntry))]
+[JsonSerializable(typeof(List<FilterCatalogEntry>))]
 [JsonSerializable(typeof(FilterAddRequest))]
 [JsonSerializable(typeof(FilterIdRequest))]
 [JsonSerializable(typeof(FilterToggleRequest))]
@@ -113,23 +115,10 @@ namespace URLCheck.Messaging;
 [JsonSerializable(typeof(StatusMessage))]
 [JsonSerializable(typeof(ForwardPayload))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
-internal sealed partial class AppJsonContext : JsonSerializerContext;
-
-/// <summary>Bridges loosely-typed payloads to the source-generated serializer.</summary>
-internal static class NativeJson
+internal sealed partial class AppJsonContext : JsonSerializerContext
 {
-    /// <summary>Converts a registered payload into the <see cref="JsonElement" /> the envelope embeds.</summary>
-    public static JsonElement? ToElement(object? value) =>
-        value is null ? null : JsonSerializer.SerializeToElement(value, TypeInfo(value.GetType()));
-
-    /// <summary>Resolves the type info for a registered type, or throws when it was never registered.</summary>
-    public static JsonTypeInfo TypeInfo(Type type) =>
-        AppJsonContext.Default.GetTypeInfo(type) ?? throw NotRegistered(type);
-
-    /// <summary>Typed overload of <see cref="TypeInfo(Type)" />, for deserializing a payload.</summary>
+    /// <summary>Typed type info for a registered message, or throws when it was never registered.</summary>
     public static JsonTypeInfo<T> TypeInfo<T>() =>
-        AppJsonContext.Default.GetTypeInfo(typeof(T)) as JsonTypeInfo<T> ?? throw NotRegistered(typeof(T));
-
-    private static InvalidOperationException NotRegistered(Type type) =>
-        new($"JSON type '{type}' is not registered in {nameof(AppJsonContext)}.");
+        Default.GetTypeInfo(typeof(T)) as JsonTypeInfo<T> ??
+        throw new InvalidOperationException($"JSON type '{typeof(T)}' is not registered in {nameof(AppJsonContext)}.");
 }

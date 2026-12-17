@@ -1,14 +1,14 @@
 using JetBrains.Annotations;
-using Microsoft.Data.Sqlite;
+using PhotinoNetUtils.Data;
 using PhotinoNetUtils.Messaging;
 using URLCheck.Messaging;
 
 namespace URLCheck.Services;
 
 /// <summary>
-///     Stores the URLs that were intercepted (clicked) in a local SQLite database.
-///     Uses raw ADO.NET (<see cref="SqliteConnection" />) rather than EF Core, whose runtime model
-///     building generates code and is therefore not usable from a Native AOT build.
+///     Stores the URLs that were intercepted (clicked) in a local SQLite database through the shared
+///     <see cref="SqliteDatabase" />: readers run on their own connections, writes are serialized per
+///     file, and busy operations are retried.
 /// </summary>
 [PublicAPI]
 [Singleton]
@@ -24,24 +24,21 @@ internal partial class HistoryService
         CREATE INDEX IF NOT EXISTS IX_History_Timestamp ON History (Timestamp);
         """;
 
-    private readonly string _connectionString;
-
-    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly SqliteDatabase _database;
 
     private HistoryService()
     {
         DatabasePath = Path.Combine(Constants.SettingsDirectory, "history.db");
-        _connectionString = new SqliteConnectionStringBuilder
-        {
-            DataSource = DatabasePath
-        }.ToString();
+        _database = new SqliteDatabase(DatabasePath);
 
-        using (var connection = Open())
-        using (var command = connection.CreateCommand())
+        _database.WriteAsync(async (connection, transaction, token) =>
         {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText = CreateSchema;
-            command.ExecuteNonQuery();
-        }
+            await command.ExecuteNonQueryAsync(token);
+        }).GetAwaiter().GetResult()
+            .OnFailure(ex => Log.Warning(ex, "Failed to initialize the history database"));
 
         NativeBridge.MessageReceived += HandleMessageAsync;
     }
@@ -56,18 +53,19 @@ internal partial class HistoryService
 
         _ = Task.Run(async () =>
         {
-            await _gate.WaitAsync();
-            (await Try.Run(async () =>
+            var result = await _database.WriteAsync(async (connection, transaction, token) =>
             {
-                await using var connection = await OpenAsync();
                 await using var command = connection.CreateCommand();
+                command.Transaction = transaction;
                 command.CommandText = "INSERT INTO History (Url, Timestamp) VALUES ($url, $timestamp)";
                 command.Parameters.AddWithValue("$url", url);
                 command.Parameters.AddWithValue("$timestamp", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-                await command.ExecuteNonQueryAsync();
+                await command.ExecuteNonQueryAsync(token);
+            });
+
+            result.OnFailure(ex => Log.Warning(ex, "Failed to record a history entry"));
+            if (result.IsSuccess)
                 NotifyChanged();
-            })).OnFailure(ex => Log.Warning(ex, "Failed to record a history entry"));
-            _gate.Release();
         });
     }
 
@@ -85,61 +83,45 @@ internal partial class HistoryService
     public async Task<IReadOnlyList<HistoryItemPayload>> DataEntriesAsync(int limit = 500,
         CancellationToken cancellationToken = default)
     {
-        await _gate.WaitAsync(cancellationToken);
-        try
+        var result = await _database.ReadAsync(async (connection, token) =>
         {
-            await using var connection = await OpenAsync();
             await using var command = connection.CreateCommand();
             command.CommandText =
                 "SELECT Id, Url, Timestamp FROM History ORDER BY Timestamp DESC LIMIT $limit";
             command.Parameters.AddWithValue("$limit", limit);
 
             var entries = new List<HistoryItemPayload>();
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
+            await using var reader = await command.ExecuteReaderAsync(token);
+            while (await reader.ReadAsync(token))
                 entries.Add(new(reader.GetInt32(0), reader.GetString(1), reader.GetInt64(2)));
 
-            return entries;
-        }
-        finally
+            return (IReadOnlyList<HistoryItemPayload>)entries;
+        }, cancellationToken);
+
+        return result.GetOrElse(ex =>
         {
-            _gate.Release();
-        }
+            Log.Warning(ex, "Failed to read the history entries");
+            return [];
+        });
     }
 
     private async Task<NativeResponse?> ClearAsync(NativeContext context)
     {
-        await _gate.WaitAsync();
-        try
+        var result = await _database.WriteAsync(async (connection, transaction, token) =>
         {
-            await using var connection = await OpenAsync();
             await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText = "DELETE FROM History";
-            await command.ExecuteNonQueryAsync();
-            NotifyChanged();
+            await command.ExecuteNonQueryAsync(token);
+        });
 
-            return context.Reply("history.clear.result", new OkPayload());
-        }
-        finally
-        {
-            _gate.Release();
-        }
+        if (!result.IsSuccess)
+            return context.Fail("history.clear.result", result.Exception!.Message);
+
+        NotifyChanged();
+        return context.Reply("history.clear.result", new OkPayload());
     }
 
     /// <summary>Tells the open history view that the list changed; it re-reads the list itself.</summary>
     private static void NotifyChanged() => WindowManager.Instance.NotifyMainWindowPing("history.changed");
-
-    private SqliteConnection Open()
-    {
-        var connection = new SqliteConnection(_connectionString);
-        connection.Open();
-        return connection;
-    }
-
-    private async Task<SqliteConnection> OpenAsync()
-    {
-        var connection = new SqliteConnection(_connectionString);
-        await connection.OpenAsync();
-        return connection;
-    }
 }

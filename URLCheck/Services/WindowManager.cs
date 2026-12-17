@@ -1,8 +1,10 @@
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using JetBrains.Annotations;
 using Photino.NET;
 using PhotinoNetUtils;
+using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Messaging;
 using PhotinoNetUtils.Platform;
 using PhotinoNetUtils.Services;
@@ -166,18 +168,28 @@ internal partial class WindowManager
     public const string AppScheme = "urlcheck";
 
     /// <summary>
-    ///     Serves the interface and the page's calls over <see cref="AppScheme" />. Set before the
-    ///     window is created; a debug build leaves it null and loads the interface from Vite.
+    ///     The local data plane the scheme forwards <c>/data</c> requests to. Set before any window
+    ///     is created.
     /// </summary>
-    public AppScheme? Scheme { get; set; }
+    public StaticServer? DataServer { get; set; }
+
+    /// <summary>
+    ///     One scheme server per window, so a bridge call is answered for the window that sent it
+    ///     (closing and resizing apply to that window, not always the main one).
+    /// </summary>
+    private readonly ConditionalWeakTable<PhotinoWindow, SchemeServer> _schemes = new();
 
     /// <summary>Answers the page's requests; every window that loads the scheme needs this.</summary>
     private PhotinoResourceResponse? HandleResource(object sender, ulong requestId, string method, string url,
                                                     string headers, ReadOnlyMemory<byte> body)
     {
         // A null answer means "reply later", so it must not be turned into a 404 here.
-        if (Scheme is { } scheme)
-            return scheme.Handle(sender, requestId, method, url, headers, body);
+        if (sender is PhotinoWindow window && DataServer is { } data)
+            return _schemes.GetValue(window,
+                    target => SchemeServer.Create(Constants.DataDirectory, typeof(Program).Assembly)
+                        .Attach(target)
+                        .ForwardData(data))
+                .Handle(sender, requestId, method, url, headers, body);
 
         return new PhotinoResourceResponse
         {

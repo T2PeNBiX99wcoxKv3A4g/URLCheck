@@ -1,3 +1,6 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using PhotinoNetUtils.Hosting;
 using PhotinoNetUtils.Messaging;
 using URLCheck.Filters;
@@ -11,9 +14,9 @@ namespace URLCheck.Services;
 ///     filter rules. Commands and small settings stay on the message bridge.
 /// </summary>
 /// <remarks>
-///     The routes are answered inside <see cref="AppScheme" />, which the page reaches on the app's own
-///     scheme; a Debug build serves the same routes from <c>DebugDataServer</c> because its page comes
-///     from the Vite dev server.
+///     The routes are served by the shared <see cref="StaticServer" />: a release build reaches it
+///     through <see cref="SchemeServer.ForwardData" /> on the app's own scheme, and a Debug build
+///     through the Vite proxy on the fixed development port.
 /// </remarks>
 internal static class DataRoutes
 {
@@ -42,6 +45,26 @@ internal static class DataRoutes
         "script-logs" or "script-logs/" => Task.FromResult<DataAnswer?>(ScriptLogs()),
         _ => Task.FromResult<DataAnswer?>(null)
     };
+
+    /// <summary>Maps every data route on the shared static server under this run's token.</summary>
+    public static void Map(WebApplication app, string token) =>
+        app.MapGet($"/data/{token}/{{**route}}", RespondAsync);
+
+    private static async Task RespondAsync(HttpContext context, string? route)
+    {
+        var answer = await ReadAsync((route ?? "").Trim('/'), context.RequestAborted);
+
+        if (answer is not { } data)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        context.Response.ContentType = data.ContentType;
+        context.Response.Headers.CacheControl = "no-store";
+        context.Response.Headers[TotalHeader] = data.Total.ToString(CultureInfo.InvariantCulture);
+        await context.Response.Body.WriteAsync(data.Body, context.RequestAborted);
+    }
 
     private static async Task<DataAnswer?> HistoryAsync(CancellationToken token)
     {

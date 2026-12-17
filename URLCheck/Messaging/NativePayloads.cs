@@ -58,9 +58,13 @@ internal sealed record InspectStatusPayload(int StatusCode, string StatusText, b
 
 /// <summary>
 ///     Body for the <c>filters.*</c> messages that return the installed lists. The built-in rules are
-///     only reported as a count: they are never listed, toggled or removed.
+///     only reported as a count: they are never listed, toggled or removed. The catalogue travels with
+///     the payload so the interface keeps no copy of the ready-made rule files.
 /// </summary>
-internal sealed record FilterListPayload(List<FilterListEntry> Lists, int BuiltinRuleCount);
+internal sealed record FilterListPayload(
+    List<FilterListEntry> Lists,
+    int BuiltinRuleCount,
+    List<FilterCatalogEntry> Catalog);
 
 /// <summary>Body for <c>filters.rules</c>: every rule the popup should apply, built-in included.</summary>
 internal sealed record FilterRulesPayload(List<RemoveParamRule> Rules);
