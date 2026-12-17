@@ -154,18 +154,7 @@ const StyledRange = styled.div`
  * The form actions stay pinned to the bottom of the viewport while the settings scroll, so Save
  * and Reset are always one click away instead of being carried off-screen with the content.
  */
-const ActionRow = styled.div`
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    /* On a narrow window (or a high display scale) the buttons wrap instead of being clipped. */
-    flex-wrap: wrap;
-    padding: 12px 0;
-    background: linear-gradient(to top, var(--bg-primary) 68%, transparent);
-`;
+const ActionRow = styled.div.attrs({className: "action-bar"})``;
 
 /** Geometry of the three form actions; `.btn` supplies the colour, radius and disabled state. */
 const formAction = css`

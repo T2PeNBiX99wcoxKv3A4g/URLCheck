@@ -7,13 +7,10 @@ import {type LocalizationKey, Native, useLocale, useTranslation} from "@t2penbix
 import {clearHistory, listHistory} from "../api/history";
 import {showPopup} from "../api/system";
 
-/* `Card` already carries `.card`; the toolbar row's own layout is the only thing added here. */
-const ControlsCard = styled(Card)`
-    display: flex;
-    align-items: center;
+/* The controls follow the list like the settings action bar; only their row spacing is local. */
+const ControlsBar = styled.div.attrs({className: "action-bar"})`
     justify-content: space-between;
     gap: 16px;
-    flex-wrap: wrap;
 `;
 
 /* `.field` owns the icon position; the search box is the one that is also capped in width. */
@@ -163,24 +160,6 @@ export const HistoryPage: React.FC = () => {
                 </div>
             )}
 
-            <ControlsCard>
-                <SearchField>
-                    <SearchIcon size={18}/>
-                    <input
-                        className="input input--icon"
-                        type="text"
-                        placeholder={t("history.search_placeholder")}
-                        value={keyword}
-                        onChange={(e) => setKeyword(e.target.value)}
-                    />
-                </SearchField>
-
-                <button className="btn btn--danger" onClick={handleClearHistory} disabled={history.length === 0}>
-                    <TrashIcon size={15}/>
-                    <span>{t("history.clear_all")}</span>
-                </button>
-            </ControlsCard>
-
             <Card className="card--flush">
                 <Table>
                     <thead>
@@ -217,6 +196,24 @@ export const HistoryPage: React.FC = () => {
                     </tbody>
                 </Table>
             </Card>
+
+            <ControlsBar>
+                <SearchField>
+                    <SearchIcon size={18}/>
+                    <input
+                        className="input input--icon"
+                        type="text"
+                        placeholder={t("history.search_placeholder")}
+                        value={keyword}
+                        onChange={(e) => setKeyword(e.target.value)}
+                    />
+                </SearchField>
+
+                <button className="btn btn--danger" onClick={handleClearHistory} disabled={history.length === 0}>
+                    <TrashIcon size={15}/>
+                    <span>{t("history.clear_all")}</span>
+                </button>
+            </ControlsBar>
         </PageContainer>
     );
 };

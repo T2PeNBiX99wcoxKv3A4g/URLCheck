@@ -1065,6 +1065,20 @@ html.window-rounded body {
   border-bottom: 1px solid var(--border);
 }
 
+// Actions that stay pinned to the bottom of a scrolling form or list, fading the content behind
+// them instead of ending it with a hard edge.
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  background: linear-gradient(to top, var(--bg-primary) 68%, transparent);
+}
+
 // The custom tooltip. components/TooltipLayer moves every `title` in the document here as
 // `data-tooltip`, so one panel serves the whole interface and the engine's own box never appears.
 // It sits on the window instead of replacing it, so it is darker than a panel and does not take the
