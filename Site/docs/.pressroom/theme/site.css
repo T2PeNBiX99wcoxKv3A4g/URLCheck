@@ -1,0 +1,33 @@
+/* The scripts page: keep every card's actions on one line and aligned across the row. */
+.pr-script {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pr-script h3 {
+  overflow-wrap: anywhere;
+}
+
+.pr-script__description {
+  flex: 1;
+}
+
+.pr-script__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* A <button> does not inherit the anchor's font, which left the two actions on different baselines. */
+.pr-script__actions .pr-button {
+  justify-content: center;
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}

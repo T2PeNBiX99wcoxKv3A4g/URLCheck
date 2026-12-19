@@ -26,19 +26,19 @@ export default function Scripts() {
         <>
             <p>{(page.subtitle ?? "").replace("{scheme}", scheme)}</p>
 
-            <div className="pr-grid">
+            <div className="pr-grid pr-scripts">
                 {entries.map((entry) => (
-                    <article className="pr-card" key={entry.name}>
+                    <article className="pr-card pr-script" key={entry.name}>
                         <h3>{entry.name}</h3>
-                        <p>{entry.description}</p>
-                        <p className="pr-script__actions">
+                        <p className="pr-script__description">{entry.description}</p>
+                        <div className="pr-script__actions">
                             <a className="pr-button pr-button--primary" href={entry.install}>
                                 {page.install ?? "Install"}
                             </a>
                             <button className="pr-button" type="button" onClick={() => copyUrl(entry)}>
                                 {copied === entry.name ? page.copied ?? "Copied" : page.copy ?? "Copy URL"}
                             </button>
-                        </p>
+                        </div>
                     </article>
                 ))}
             </div>
