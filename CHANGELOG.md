@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.26.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.25.1..v1.26.0) - 2026-12-19
+
+### ⛰️  Features
+
+- *(icon)* Use the new mark in the title bar - ([0df58c4](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/0df58c487237a22d56318033c19de33f529a7720))
+- *(icon)* Refresh the app mark on a transparent background - ([409442d](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/409442dffa97372d7158e69de76b0cb3b4c5501d))
+
+### 🐛 Bug Fixes
+
+- *(startup)* Create the hidden main window without showing it first - ([ca5a450](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/ca5a450df71f96d6a5d4c8e7efcd3c54bc201139))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([cea0079](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/cea0079b9104ac21951f50270413cefd51cd7e95))
+
+
 ## [1.25.1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.25.0..v1.25.1) - 2026-12-19
 
 ### 🐛 Bug Fixes
