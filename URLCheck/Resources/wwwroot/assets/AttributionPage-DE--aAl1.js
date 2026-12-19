@@ -1,4 +1,4 @@
-import{a as e,i as t,n,r,t as i}from"./index-B5m_YVLt.js";var a=e(t(),1),o=[{name:`@codemirror/commands`,version:`6.11.2`,license:`MIT`,text:`MIT License
+import{a as e,i as t,n,r,t as i}from"./index-CCVhPO8n.js";var a=e(t(),1),o=[{name:`@codemirror/commands`,version:`6.11.2`,license:`MIT`,text:`MIT License
 
 Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 
