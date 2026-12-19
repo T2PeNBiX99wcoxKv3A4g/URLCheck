@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.25.1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.25.0..v1.25.1) - 2026-12-19
+
+### 🐛 Bug Fixes
+
+- *(deps)* Keep sass on Vite-compatible 1.x - ([e16657f](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/e16657fa6e2fb844c2989f6d05dc27d495aa6ec9))
+
+### ⚡ Performance
+
+- Update Photino packages and port startup optimizations - ([8a8dc08](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/8a8dc08f7b4a998a1678ed0c403d1c8f0c236079))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([3f0783c](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/3f0783c3f44d059ff6de8f414a427d86ac072ad4))
+
+
 ## [1.25.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.24.1..v1.25.0) - 2026-12-17
 
 ### ⛰️  Features
