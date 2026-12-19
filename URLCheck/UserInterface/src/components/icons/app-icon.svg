@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="URLCheck">
+    <defs>
+        <linearGradient id="urlcheck-app-brand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3b82f6"/>
+            <stop offset=".5" stop-color="#6366f1"/>
+            <stop offset="1" stop-color="#8b5cf6"/>
+        </linearGradient>
+        <mask id="urlcheck-app-badge-cut">
+            <rect width="256" height="256" fill="#ffffff"/>
+            <circle cx="186" cy="186" r="50" fill="#000000"/>
+        </mask>
+    </defs>
+
+    <g transform="translate(128 128) scale(1.08) translate(-129.5 -129.5)">
+        <g mask="url(#urlcheck-app-badge-cut)" transform="translate(115 115) scale(7.2) translate(-12 -12)"
+           fill="none" stroke="url(#urlcheck-app-brand)" stroke-width="2.15"
+           stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </g>
+
+        <circle cx="186" cy="186" r="38" fill="url(#urlcheck-app-brand)"/>
+        <path d="M168.5 186l12 12 23-24" fill="none" stroke="#ffffff" stroke-width="11"
+              stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+</svg>

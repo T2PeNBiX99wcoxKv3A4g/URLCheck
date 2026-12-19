@@ -1,7 +1,7 @@
 import React from "react";
 import styled from "styled-components";
 import {useTranslation, useWindowControls, useWindowDrag} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
-import {LogoIcon} from "./Icons";
+import {AppIcon} from "./Icons";
 
 /**
  * The window's title bar. The host has no native one, so the interface draws it: the brand, the
@@ -16,7 +16,7 @@ export const TitleBar: React.FC = () => {
         <Bar>
             <Brand {...drag}>
                 <Mark>
-                    <LogoIcon size={17}/>
+                    <AppIcon size={24}/>
                 </Mark>
                 <Name>URLCheck</Name>
                 <Tagline>{t("app.tagline")}</Tagline>
@@ -75,13 +75,13 @@ const Brand = styled.div`
     flex-shrink: 0;
 `;
 
-/** The app mark: the shared brand fill and glow, with the 24px tile geometry local. */
-const Mark = styled.span.attrs({className: "brand-fill brand-glow"})`
+/** The app mark stands on its own without a tile, matching the transparent app icon. */
+const Mark = styled.span`
     display: grid;
     place-items: center;
     width: 24px;
     height: 24px;
-    border-radius: var(--radius-md);
+    filter: drop-shadow(0 0 6px var(--brand-glow));
 `;
 
 const Name = styled.strong`
