@@ -31,20 +31,26 @@ import {PageContainer, SectionTitle, StackCard} from "../components/Layout";
 import {Dropdown} from "../components/Dropdown";
 import {
     type LocalizationKey,
-    loadSettings,
-    loadStrings,
     Markdown,
     Native,
     onUpdateChangelog,
     onUpdateProgress,
-    resetSettings,
-    saveSettings,
     type Translate,
     useLocale,
     useTranslation
 } from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {AppSettings, BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
-import {emptySettings, type SettingsLimits, type SettingsPayload} from "../api/settings";
+import {
+    emptySettings,
+    latestSettingsPayload,
+    loadSettingsPayload,
+    resetSettingsPayload,
+    saveSettingsPayload,
+    subscribeSettings,
+    type SettingsLimits,
+    type SettingsPayload,
+} from "../api/settings";
+import {knownLocales, loadAvailableLocales} from "../Localization";
 import {detectBrowsers} from "../api/browsers";
 import {
     addDeviceAddress,
@@ -863,15 +869,16 @@ const anchorId = (key: LocalizationKey): LocalizationKey => key.replace(".", "-"
 export const SettingsPage: React.FC = () => {
     const t = useTranslation();
     const locale = useLocale();
+    const cached = latestSettingsPayload();
     const [activeSection, setActiveSection] = useState<LocalizationKey>(SECTIONS[0]);
-    const [settings, setSettings] = useState<AppSettings>(emptySettings);
+    const [settings, setSettings] = useState<AppSettings>(() => cached?.settings ?? emptySettings());
     /** Last persisted snapshot; the form is "dirty" while it differs from this. */
-    const [baseline, setBaseline] = useState<AppSettings>(emptySettings);
+    const [baseline, setBaseline] = useState<AppSettings>(() => cached?.settings ?? emptySettings());
     /** The backend's bounds for the two numeric inputs; null until the first payload. */
-    const [limits, setLimits] = useState<SettingsLimits | null>(null);
-    const [settingsFilePath, setSettingsFilePath] = useState("");
-    const [locales, setLocales] = useState<string[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [limits, setLimits] = useState<SettingsLimits | null>(() => cached?.limits ?? null);
+    const [settingsFilePath, setSettingsFilePath] = useState(() => cached?.settingsFilePath ?? "");
+    const [locales, setLocales] = useState<string[]>(() => knownLocales() ?? []);
+    const [loading, setLoading] = useState(() => cached === null);
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -1051,9 +1058,7 @@ export const SettingsPage: React.FC = () => {
             });
         });
 
-        const unsubscribeChecked = Native.on((message) => {
-            if (message.type !== "update.checked") return;
-
+        const unsubscribeChecked = Native.on("update.checked", (message) => {
             const check = message.data as UpdateCheck | undefined;
             if (check) setUpdateResult(check);
         });
@@ -1070,7 +1075,7 @@ export const SettingsPage: React.FC = () => {
     }, []);
 
     useEffect(() => {
-        loadStrings().then((payload) => setLocales(payload.available)).catch(() => setLocales([]));
+        loadAvailableLocales().then(setLocales).catch(() => setLocales([]));
     }, []);
 
     useEffect(() => {
@@ -1110,7 +1115,7 @@ export const SettingsPage: React.FC = () => {
 
         (async () => {
             try {
-                const payload = await loadSettings<SettingsPayload>();
+                const payload = await loadSettingsPayload();
                 if (cancelled) return;
 
                 applyPayload(payload);
@@ -1128,12 +1133,9 @@ export const SettingsPage: React.FC = () => {
         };
     }, []);
 
-    // A save anywhere pings every window; the view reads the stored settings back instead of
-    // trusting a copy that travelled with the event.
-    useEffect(
-        () => onPushedEvent<SettingsPayload>("settings.changed", (payload) => applyPayload(payload)),
-        []
-    );
+    // A save anywhere reaches this page through the shared settings store, which reads the stored
+    // settings back once for every surface in the window instead of trusting a stale copy.
+    useEffect(() => subscribeSettings(applyPayload), []);
 
     const update = (patch: Partial<AppSettings>) => {
         setSettings((prev) => ({...prev, ...patch}));
@@ -1148,7 +1150,7 @@ export const SettingsPage: React.FC = () => {
         setSaving(true);
         setError(null);
         try {
-            const payload = await saveSettings<SettingsPayload>(settings);
+            const payload = await saveSettingsPayload(settings);
             applyPayload(payload);
             flashSaved();
             getForwardInfo().then(setForwardInfo).catch(() => setForwardInfo(null));
@@ -1169,7 +1171,7 @@ export const SettingsPage: React.FC = () => {
         setSaving(true);
         setError(null);
         try {
-            const payload = await resetSettings<SettingsPayload>();
+            const payload = await resetSettingsPayload();
             applyPayload(payload);
             flashSaved();
             getForwardInfo().then(setForwardInfo).catch(() => setForwardInfo(null));
@@ -1406,7 +1408,7 @@ export const SettingsPage: React.FC = () => {
         setSettings(next);
         setError(null);
         try {
-            const payload = await saveSettings<SettingsPayload>(next);
+            const payload = await saveSettingsPayload(next);
             applyPayload(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
@@ -1419,7 +1421,7 @@ export const SettingsPage: React.FC = () => {
         setSettings(next);
         setError(null);
         try {
-            const payload = await saveSettings<SettingsPayload>(next);
+            const payload = await saveSettingsPayload(next);
             applyPayload(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));

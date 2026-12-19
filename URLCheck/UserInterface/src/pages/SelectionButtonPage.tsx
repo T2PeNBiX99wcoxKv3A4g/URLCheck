@@ -58,10 +58,10 @@ export const SelectionButtonPage: React.FC = () => {
 
     useEffect(
         () =>
-            Native.on((message) => {
-                const event = message as { type?: string; data?: { url?: string } };
+            Native.on("selection.show", (message) => {
+                const event = message as { data?: { url?: string } };
                 const copied = event.data?.url;
-                if (event.type === "selection.show" && copied) setUrl(copied);
+                if (copied) setUrl(copied);
             }),
         []
     );

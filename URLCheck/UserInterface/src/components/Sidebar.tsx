@@ -2,7 +2,14 @@ import React, {useEffect, useState} from "react";
 import styled from "styled-components";
 import {Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {TABS, type TabType} from "../tabs";
-import {getAppInfo, getUpdateStatus, openReleasesPage, RELEASES_URL, type UpdateCheck} from "../api/system";
+import {
+    getAppInfo,
+    getUpdateStatus,
+    knownAppInfo,
+    openReleasesPage,
+    RELEASES_URL,
+    type UpdateCheck,
+} from "../api/system";
 
 interface SidebarProps {
     currentTab: TabType;
@@ -66,19 +73,29 @@ const UpdateDot = styled.button.attrs({className: "dot dot--warn dot--pulse"})`
 
 export const Sidebar: React.FC<SidebarProps> = ({currentTab, onSelectTab}) => {
     const t = useTranslation();
-    const [version, setVersion] = useState<string | null>(null);
-    const [debug, setDebug] = useState(false);
+    const [version, setVersion] = useState<string | null>(() => knownAppInfo()?.version ?? null);
+    const [debug, setDebug] = useState(() => knownAppInfo()?.debug === true);
     /** The automatically checked update state; null until it is known. */
     const [update, setUpdate] = useState<UpdateCheck | null>(null);
 
     useEffect(() => {
+        if (knownAppInfo()) return;
+
+        let cancelled = false;
+
         getAppInfo().then((info) => {
+            if (cancelled) return;
             setVersion(info.version);
             setDebug(info.debug === true);
         }).catch(() => {
+            if (cancelled) return;
             setVersion(null);
             setDebug(false);
         });
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     /* The first ask runs the check; the backend answers from its cache after that. */
@@ -86,10 +103,10 @@ export const Sidebar: React.FC<SidebarProps> = ({currentTab, onSelectTab}) => {
         getUpdateStatus().then(setUpdate).catch(() => setUpdate(null));
 
         /* A check started from the settings page reports its result here too. */
-        return Native.on((message) => {
-            const event = message as { type?: string; data?: UpdateCheck };
-            if (event.type === "update.checked" && event.data)
-                setUpdate(event.data);
+        return Native.on("update.checked", (message) => {
+            const check = message.data as UpdateCheck | undefined;
+            if (check)
+                setUpdate(check);
         });
     }, []);
 

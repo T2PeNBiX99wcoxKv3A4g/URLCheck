@@ -51,22 +51,24 @@ internal partial class HistoryService
         if (string.IsNullOrWhiteSpace(url))
             return;
 
-        _ = Task.Run(async () =>
-        {
-            var result = await _database.WriteAsync(async (connection, transaction, token) =>
-            {
-                await using var command = connection.CreateCommand();
-                command.Transaction = transaction;
-                command.CommandText = "INSERT INTO History (Url, Timestamp) VALUES ($url, $timestamp)";
-                command.Parameters.AddWithValue("$url", url);
-                command.Parameters.AddWithValue("$timestamp", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-                await command.ExecuteNonQueryAsync(token);
-            });
+        _ = RecordAsync(url);
+    }
 
-            result.OnFailure(ex => Log.Warning(ex, "Failed to record a history entry"));
-            if (result.IsSuccess)
-                NotifyChanged();
+    private async Task RecordAsync(string url)
+    {
+        var result = await _database.WriteAsync(async (connection, transaction, token) =>
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "INSERT INTO History (Url, Timestamp) VALUES ($url, $timestamp)";
+            command.Parameters.AddWithValue("$url", url);
+            command.Parameters.AddWithValue("$timestamp", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            await command.ExecuteNonQueryAsync(token);
         });
+
+        result.OnFailure(ex => Log.Warning(ex, "Failed to record a history entry"));
+        if (result.IsSuccess)
+            NotifyChanged();
     }
 
     private Task<NativeResponse?> HandleMessageAsync(NativeContext context) => context.Request.Type switch

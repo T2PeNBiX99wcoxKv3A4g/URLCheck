@@ -1,7 +1,12 @@
 import React, {useEffect, useMemo, useReducer, useRef, useState} from "react";
 import styled, {css} from "styled-components";
 import {BrowserEntry, DeviceEntry, UserAgentEntry} from "../types";
-import type {SettingsPayload} from "../api/settings";
+import {
+    latestSettingsPayload,
+    loadSettingsPayload,
+    subscribeSettings,
+    type SettingsPayload,
+} from "../api/settings";
 import {onPushedEvent} from "../api/events";
 import {openWithBrowser} from "../api/browsers";
 import {type DevicePresence, forwardUrl, getDevicePresence} from "../api/forward";
@@ -11,7 +16,7 @@ import {loadFilterRules} from "../api/filters";
 import {type CompiledRules, compileRules, stripTrackingParams, trackingParamKeys} from "../data/filterRules";
 import {type HostWarning, hostWarnings} from "../data/linkCheck";
 import {readableHost} from "../data/punycode";
-import {type LocalizationKey, loadSettings, Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {type LocalizationKey, Native, useTranslation} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
 import {
     AlertTriangleIcon,
     CheckCircleIcon,
@@ -481,14 +486,15 @@ export const PopupPage: React.FC = () => {
     });
     const url = history.entries[history.index];
 
-    const [browsers, setBrowsers] = useState<BrowserEntry[]>([]);
-    const [userAgents, setUserAgents] = useState<UserAgentEntry[]>([]);
+    const seededSettings = latestSettingsPayload()?.settings;
+    const [browsers, setBrowsers] = useState<BrowserEntry[]>(() => seededSettings?.browsers ?? []);
+    const [userAgents, setUserAgents] = useState<UserAgentEntry[]>(() => seededSettings?.userAgents ?? []);
     /* Devices this URL can be forwarded to; the button is hidden while none of them answer. */
-    const [devices, setDevices] = useState<DeviceEntry[]>([]);
+    const [devices, setDevices] = useState<DeviceEntry[]>(() => seededSettings?.devices ?? []);
     /* Ids of the devices that answered the last reachability check. */
     const [onlineDevices, setOnlineDevices] = useState<Set<string>>(() => new Set());
     /* Picked here for this popup only; the settings hold the default. */
-    const [userAgentId, setUserAgentId] = useState("");
+    const [userAgentId, setUserAgentId] = useState(() => seededSettings?.selectedUserAgentId ?? "");
     const [status, setStatus] = useState<StatusResult | null>(null);
     const [statusBusy, setStatusBusy] = useState(false);
     const [browserMenuOpen, setBrowserMenuOpen] = useState(false);
@@ -604,20 +610,34 @@ export const PopupPage: React.FC = () => {
     /* load the browser and User-Agent lists */
     useEffect(() => {
         let cancelled = false;
-        (async () => {
-            try {
-                const payload = await loadSettings<SettingsPayload>();
-                if (cancelled) return;
-                setBrowsers(payload.settings.browsers);
-                setUserAgents(payload.settings.userAgents);
-                setUserAgentId(payload.settings.selectedUserAgentId);
-                setDevices(payload.settings.devices ?? []);
-            } catch {
-                // The popup still works without a browser list.
-            }
-        })();
+
+        const apply = (payload: SettingsPayload) => {
+            if (cancelled) return;
+            setBrowsers(payload.settings.browsers);
+            setUserAgents(payload.settings.userAgents);
+            setUserAgentId(payload.settings.selectedUserAgentId);
+            setDevices(payload.settings.devices ?? []);
+        };
+
+        if (!latestSettingsPayload())
+            loadSettingsPayload().then(apply).catch(() => undefined);
+
         return () => {
             cancelled = true;
+        };
+    }, []);
+
+    /* the device list can change while the popup is open, since the settings live in another window */
+    useEffect(() => {
+        let cancelled = false;
+
+        const unsubscribe = subscribeSettings((payload) => {
+            if (!cancelled) setDevices(payload.settings.devices ?? []);
+        });
+
+        return () => {
+            cancelled = true;
+            unsubscribe();
         };
     }, []);
 
@@ -643,9 +663,9 @@ export const PopupPage: React.FC = () => {
 
     /* a new URL arriving while the popup is open replaces the current one */
     useEffect(() => {
-        return Native.on((message) => {
-            const event = message as { type?: string; data?: { url?: string; scriptError?: string | null } };
-            if (event.type === "popup.navigate" && event.data?.url) {
+        return Native.on("popup.navigate", (message) => {
+            const event = message as { data?: { url?: string; scriptError?: string | null } };
+            if (event.data?.url) {
                 dispatch({type: "commit", value: event.data.url});
                 setStatus(null);
                 setError(null);
@@ -673,14 +693,6 @@ export const PopupPage: React.FC = () => {
             cancelled = true;
         };
     }, []);
-
-    /* the device list can change while the popup is open, since the settings live in another window */
-    useEffect(
-        () =>
-            onPushedEvent<SettingsPayload>("settings.changed", (payload) =>
-                setDevices(payload.settings.devices ?? [])),
-        []
-    );
 
     /* Only devices that answer are offered; the list is rechecked while the popup is open. */
     useEffect(() => {

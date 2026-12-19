@@ -1,7 +1,8 @@
 import {useEffect, useState} from "react";
 import styled from "styled-components";
 import {DEFAULT_TAB, findTab, type TabType} from "./tabs";
-import {Native, ResizeHandles, useWindowCorners} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {Native, ResizeHandles} from "@t2penbix99wcoxkv3a4g/photino-net-utils";
+import {useWindowCorners} from "./ui/windowCorners";
 import {NavigationContext} from "./navigation";
 import {Sidebar} from "./components/Sidebar";
 import {Header} from "./components/Header";
@@ -49,20 +50,22 @@ export default function App() {
 
     // The tray menu can request a specific tab (e.g. "Settings").
     useEffect(() => {
-        return Native.on((message) => {
-            const event = message as { type?: string; data?: { tab?: TabType } };
-
-            if (event.type === "app.resume") {
-                // The host waits for this before it pushes events again: a frozen page (Windows) is
-                // answering, a dropped one (Linux) has just loaded.
-                window.setTimeout(() => Native.send({type: "app.ready"}), 200);
-                return;
-            }
-
-            if (event.type === "app.navigate" && event.data?.tab) {
-                setCurrentTab(event.data.tab);
-            }
+        const offResume = Native.on("app.resume", () => {
+            // The host waits for this before it pushes events again: a frozen page (Windows) is
+            // answering, a dropped one (Linux) has just loaded.
+            window.setTimeout(() => Native.send({type: "app.ready"}), 200);
         });
+
+        const offNavigate = Native.on("app.navigate", (message) => {
+            const event = message as { data?: { tab?: TabType } };
+            if (event.data?.tab)
+                setCurrentTab(event.data.tab);
+        });
+
+        return () => {
+            offResume();
+            offNavigate();
+        };
     }, []);
 
     // Tells the backend the interface is up and painting. A hidden start uses this to keep the window

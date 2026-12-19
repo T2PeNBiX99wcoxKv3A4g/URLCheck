@@ -46,6 +46,9 @@ internal sealed class SettingsService() : SettingsServiceBase<SettingsService, A
     protected override SettingsPayload Payload(AppSettings settings) => new(settings, FilePath, new(
         AppSettings.TimeoutMinMs, AppSettings.TimeoutMaxMs, AppSettings.FilterAutoUpdateMaxMinutes));
 
+    /// <summary>The payload the interface reads, for the startup bootstrap.</summary>
+    public SettingsPayload CurrentPayload => Payload(Current);
+
     /// <summary>A reset re-detects the browsers instead of reusing the ones found at startup.</summary>
     protected override AppSettings CreateDefaults() => Defaults();
 

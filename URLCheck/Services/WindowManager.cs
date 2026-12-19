@@ -86,17 +86,20 @@ internal partial class WindowManager
 
     private readonly Lock _gate = new();
 
-    /// <summary>The newest event of each type, held until the page reports in again.</summary>
-    private readonly Dictionary<string, string> _pending = new();
+    /// <summary>
+    ///     The newest event of each type, held until the page reports in again. Only the payload is
+    ///     kept, so nothing is serialized until the page is really able to receive it.
+    /// </summary>
+    private readonly Dictionary<string, PendingEvent> _pending = new();
 
     /// <summary>The same, for events that go out as a ping; their bodies are in <see cref="_latest" />.</summary>
-    private readonly Dictionary<string, string> _pendingPings = new();
+    private readonly Dictionary<string, PendingEvent> _pendingPings = new();
 
     /// <summary>
     ///     The newest event of each type as it was pushed, so a page that only received a ping can
-    ///     read the body back through <c>app.pull</c>.
+    ///     read the body back through <c>app.pull</c>. The payload is serialized only when pulled.
     /// </summary>
-    private readonly Dictionary<string, string> _latest = new();
+    private readonly Dictionary<string, object?> _latest = new();
 
     private readonly IClipboardWatcher _clipboard = PlatformServices.Clipboard;
     private readonly HistoryService _history = HistoryService.Instance;
@@ -137,7 +140,7 @@ internal partial class WindowManager
     private string? _pendingTab;
 
     /// <summary>Whether the popup's page is listening for <c>popup.navigate</c> yet.</summary>
-    private bool _popupReady;
+    private volatile bool _popupReady;
 
     private PhotinoWindow? _popupWindow;
 
@@ -286,7 +289,8 @@ internal partial class WindowManager
                 return null;
 
             case "app.ready":
-                _mainWindowReady = true;
+                lock (_gate)
+                    _mainWindowReady = true;
                 FlushPending();
 
                 if (_pendingTab is { } pending)
@@ -299,7 +303,8 @@ internal partial class WindowManager
                 return null;
 
             case "popup.ready":
-                _popupReady = true;
+                lock (_gate)
+                    _popupReady = true;
                 FlushPendingPopupUrl(context.Window);
                 return null;
 
@@ -366,15 +371,10 @@ internal partial class WindowManager
             .SetUseOsDefaultSize(false)
             .SetSize(new(1024, 720))
             .SetMinSize(720, 480)
-            .SetContextMenuEnabled(false)
-            // A release is a URL utility, not a browser: no developer tools and no browser shortcuts
-            // (F5, Ctrl+R, F12, Ctrl+Shift+I). A debug build keeps both, so the page can still be
-            // inspected and reloaded by hand.
-            .SetDevToolsEnabled(Constants.IsDebugMode)
-            .SetBrowserAcceleratorKeysEnabled(Constants.IsDebugMode)
             // Only here so that nothing flashes: the native show skips a minimised window, and the
             // window is hidden outright below either way.
             .SetMinimized(!ShowMainWindowOnStartup)
+            .ApplyAppPolicy(AppUrl)
             .RegisterWebMessageReceivedHandler((sender, message) =>
                 _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
             // The maximize state is reported back when the window manager changes it, not only when
@@ -408,7 +408,11 @@ internal partial class WindowManager
         // window stayed out of sight long enough. The service also brings it back before the window
         // appears, and tells us to hold pushes until the interface reports in again.
         _pageSuspension = new PageSuspension(window, SuspendDelay);
-        _pageSuspension.Suspended += () => _mainWindowReady = false;
+        _pageSuspension.Suspended += () =>
+        {
+            lock (_gate)
+                _mainWindowReady = false;
+        };
         _pageSuspension.Resumed += AskInterfaceToReportIn;
 
         window.RegisterWindowCreatedHandler((_, _) =>
@@ -634,9 +638,7 @@ internal partial class WindowManager
                 .SetLogVerbosity(Constants.IsDebugMode ? 3 : 0)
                 .SetTitle(Constants.SelectionButtonTitle)
                 .SetTemporaryFilesPath(WebViewDataPath)
-                .SetContextMenuEnabled(false)
-                .SetDevToolsEnabled(Constants.IsDebugMode)
-                .SetBrowserAcceleratorKeysEnabled(Constants.IsDebugMode)
+                .ApplyAppPolicy(AppUrl)
                 .SetUseOsDefaultSize(false)
                 .SetUseOsDefaultLocation(false)
                 .SetLocation(new(x, y))
@@ -691,13 +693,14 @@ internal partial class WindowManager
         _pageSuspension?.Hidden();
 
         // A window nobody can see is the best moment to hand the heap back. The web view has its own
-        // process, so this only trims what the host itself hoards.
+        // process, so this only trims what the host itself hoards after the window stays hidden.
         AppMemory.TrimWhenIdle();
     }
 
     public void ShowMainWindow(string? tab = null)
     {
         Log.Information("Showing the main window");
+        AppMemory.KeepActive();
 
         // A link or tray action that asks for the window wins over a hidden start.
         _hideWhenRendered = false;
@@ -831,9 +834,7 @@ internal partial class WindowManager
                 .SetLogVerbosity(Constants.IsDebugMode ? 3 : 0)
                 .SetTitle(Constants.PopupTitle)
                 .SetTemporaryFilesPath(WebViewDataPath)
-                .SetContextMenuEnabled(false)
-                .SetDevToolsEnabled(Constants.IsDebugMode)
-                .SetBrowserAcceleratorKeysEnabled(Constants.IsDebugMode)
+                .ApplyAppPolicy(AppUrl)
                 .RegisterResourceHandler(AppScheme, HandleResource)
                 .RegisterWebMessageReceivedHandler((sender, message) =>
                     _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
@@ -928,19 +929,20 @@ internal partial class WindowManager
     {
         // Sending to a web view that is still loading aborts the process, so the newest event of each
         // type waits until the page reports in again; a page that mounts loads its own state anyway.
-        var message = Try.Run(() => NativeBridge.SerializeEvent(type, data)).GetOrNull();
-        if (message is null)
-            return;
+        bool ready;
 
-        if (!_mainWindowReady)
+        lock (_gate)
         {
-            lock (_gate)
-                _pending[type] = message;
-
-            return;
+            ready = _mainWindowReady;
+            if (!ready)
+                _pending[type] = new(type, data);
         }
 
-        TrySend(_mainWindow, message);
+        if (!ready)
+            return;
+
+        if (SerializeEvent(type, data) is { } message)
+            TrySend(_mainWindow, message);
     }
 
     /// <summary>
@@ -949,23 +951,19 @@ internal partial class WindowManager
     /// </summary>
     public void NotifyMainWindowPing(string type, object? data = null)
     {
-        var message = Try.Run(() => NativeBridge.SerializeEvent(type, data)).GetOrNull();
-        if (message is null)
-            return;
-
         bool ready;
 
         lock (_gate)
         {
-            _latest[type] = message;
+            _latest[type] = data;
             ready = _mainWindowReady;
 
             if (!ready)
-                _pendingPings[type] = message;
+                _pendingPings[type] = new(type, data);
         }
 
-        if (ready)
-            TrySend(_mainWindow, Push(type, message));
+        if (ready && Push(type, data) is { } message)
+            TrySend(_mainWindow, message);
     }
 
     /// <summary>
@@ -975,39 +973,54 @@ internal partial class WindowManager
     /// </summary>
     public void BroadcastEventIfReady(string type, object? data = null)
     {
-        var message = Try.Run(() => NativeBridge.SerializeEvent(type, data)).GetOrNull();
-        if (message is null)
-            return;
-
         bool ready;
+        bool popupReady;
 
         lock (_gate)
         {
-            _latest[type] = message;
+            _latest[type] = data;
             ready = _mainWindowReady;
+            popupReady = _popupReady;
 
             if (!ready)
-                _pendingPings[type] = message;
+                _pendingPings[type] = new(type, data);
         }
 
-        if (ready)
-            TrySend(_mainWindow, Push(type, message));
+        if (!ready && !popupReady)
+            return;
 
-        if (_popupReady)
-            TrySend(_popupWindow, Push(type, message));
+        if (Push(type, data) is not { } message)
+            return;
+
+        if (ready)
+            TrySend(_mainWindow, message);
+
+        if (popupReady)
+            TrySend(_popupWindow, message);
     }
 
     /// <summary>
     ///     What the web view receives for a pushed event: the whole event in a debug build, which has
     ///     no scheme of its own to read the body from, and a bare ping in release, where the page asks
-    ///     for the body instead.
+    ///     for the body instead. The release build never serializes the payload to push a ping.
     /// </summary>
-    private static string Push(string type, string message) =>
+    private static string? Push(string type, object? data) =>
 #if DEBUG
-        message;
+        SerializeEvent(type, data);
 #else
-        NativeBridge.SerializeEvent(type);
+        SerializeEvent(type, null);
 #endif
+
+    /// <summary>Serializes one unsolicited event, turning a payload failure into a logged warning.</summary>
+    private static string? SerializeEvent(string type, object? data)
+    {
+        var result = Try.Run(() => NativeBridge.SerializeEvent(type, data));
+
+        if (result.Exception is { } exception)
+            Constants.Logger.Warning(exception, "Could not serialize event {Type}", type);
+
+        return result.GetOrNull();
+    }
 
     /// <summary>
     ///     Answers a ping with the newest body pushed for that type. A release build sends only the
@@ -1018,15 +1031,23 @@ internal partial class WindowManager
         if (context.Payload<EventPullRequest>()?.Type is not { Length: > 0 } type)
             return context.Fail("app.pull.result", "error.unknown");
 
-        string? message;
+        object? data;
 
         lock (_gate)
-            _latest.TryGetValue(type, out message);
+            _latest.TryGetValue(type, out data);
 
-        var payload = message is null
-            ? null
-            : Try.Run(() => JsonSerializer.Deserialize(message, AppJsonContext.Default.NativeEvent))
-                .GetOrNull()?.Data;
+        JsonElement? payload = null;
+
+        if (data is not null)
+        {
+            var result = Try.Run(() =>
+                JsonSerializer.SerializeToElement(data, AppJsonContext.Default.GetTypeInfo(data.GetType())!));
+
+            if (result.TryGet(out var element))
+                payload = element;
+            else if (result.Exception is { } exception)
+                Constants.Logger.Warning(exception, "Could not serialize the pulled body of {Type}", type);
+        }
 
         return context.Reply("app.pull.result", new AppEventPayload(type, payload));
     }
@@ -1153,22 +1174,24 @@ internal partial class WindowManager
     /// <summary>Sends what waited while the page was not listening.</summary>
     private void FlushPending()
     {
-        KeyValuePair<string, string>[] pending;
-        KeyValuePair<string, string>[] pings;
+        PendingEvent[] pending;
+        PendingEvent[] pings;
 
         lock (_gate)
         {
-            pending = [.. _pending];
+            pending = [.. _pending.Values];
             _pending.Clear();
-            pings = [.. _pendingPings];
+            pings = [.. _pendingPings.Values];
             _pendingPings.Clear();
         }
 
-        foreach (var (_, message) in pending)
-            TrySend(_mainWindow, message);
+        foreach (var item in pending)
+            if (SerializeEvent(item.Type, item.Data) is { } message)
+                TrySend(_mainWindow, message);
 
-        foreach (var (type, message) in pings)
-            TrySend(_mainWindow, Push(type, message));
+        foreach (var item in pings)
+            if (Push(item.Type, item.Data) is { } message)
+                TrySend(_mainWindow, message);
     }
 
     /// <summary>Hands over a URL that was too long to travel in the popup's start URL.</summary>
@@ -1197,5 +1220,8 @@ internal partial class WindowManager
     /// </summary>
     private static bool FitsInStartUrl(string startUrl, string url) =>
         startUrl.Length + Uri.EscapeDataString(url).Length + 5 <= MaxStartUrlLength;
+
+    /// <summary>One event payload waiting for a page that is still starting.</summary>
+    private sealed record PendingEvent(string Type, object? Data);
 }
 

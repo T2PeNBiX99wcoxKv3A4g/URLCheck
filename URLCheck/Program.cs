@@ -114,6 +114,7 @@ internal static class Program
             _ = InspectService.Instance;
             _ = FilterService.Instance;
             _ = ScriptsService.Instance;
+            _ = BootstrapService.Instance;
 
             // Repairs a checkurl:// handler left pointing at an executable that no longer exists.
             ProtocolRegistrationService.Instance.EnsureCustomScheme();

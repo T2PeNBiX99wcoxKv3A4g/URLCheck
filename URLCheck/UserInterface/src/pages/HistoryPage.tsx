@@ -121,9 +121,7 @@ export const HistoryPage: React.FC = () => {
             }
         };
 
-        const unsubscribe = Native.on((message) => {
-            if ((message as { type?: string }).type !== "history.changed") return;
-
+        const unsubscribe = Native.on("history.changed", () => {
             // A burst of records collapses into a single reload.
             window.clearTimeout(timer);
             timer = window.setTimeout(() => {

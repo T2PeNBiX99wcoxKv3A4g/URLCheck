@@ -27,6 +27,7 @@ namespace URLCheck.Messaging;
 [JsonSerializable(typeof(NativeRequest))]
 [JsonSerializable(typeof(NativeResponse))]
 [JsonSerializable(typeof(NativeEvent))]
+[JsonSerializable(typeof(AppBootstrapPayload))]
 [JsonSerializable(typeof(AppSettings))]
 [JsonSerializable(typeof(SettingsPayload))]
 [JsonSerializable(typeof(SettingsLimits))]

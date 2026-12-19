@@ -213,22 +213,20 @@ export const ScriptsPage: React.FC = () => {
 
         let timer: number | undefined;
 
-        const unsubscribe = Native.on((message) => {
-            if (message.type === "scripts.log") {
-                // The ping only says the log grew; the list itself is read back in one request.
-                window.clearTimeout(timer);
-                timer = window.setTimeout(() => {
-                    void scriptLogs().then(setLogs).catch(() => undefined);
-                }, 120);
-                return;
-            }
-
-            if (message.type === "scripts.changed") void refresh();
+        const offLog = Native.on("scripts.log", () => {
+            // The ping only says the log grew; the list itself is read back in one request.
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+                void scriptLogs().then(setLogs).catch(() => undefined);
+            }, 120);
         });
+
+        const offChanged = Native.on("scripts.changed", () => void refresh());
 
         return () => {
             window.clearTimeout(timer);
-            unsubscribe();
+            offLog();
+            offChanged();
         };
     }, []);
 
