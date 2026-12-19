@@ -8,7 +8,7 @@
     "preview": "pressroom preview docs"
   },
   "dependencies": {
-    "@t2penbix99wcoxkv3a4g/pressroom": "^0.2.7",
+    "@t2penbix99wcoxkv3a4g/pressroom": "^0.3.0",
     "lucide-react": "^1.94.0",
     "react": "^19",
     "react-dom": "^19",
