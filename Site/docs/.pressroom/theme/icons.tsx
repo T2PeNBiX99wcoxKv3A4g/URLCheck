@@ -5,7 +5,7 @@
  * brands are turned into a glyph here. simple-icons dropped the Windows mark, so it is drawn.
  */
 import React from "react";
-import {MousePointerClick, ScanSearch, Eraser, FileCode2, Send, History} from "lucide-react";
+import {Code, MousePointerClick, ScanSearch, Eraser, FileCode2, Send, History} from "lucide-react";
 import {siArchlinux, siFedora, siUbuntu} from "simple-icons";
 
 const windows = "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z";
@@ -19,4 +19,5 @@ const brand = (path: string) => ({size = 16}: {size?: number}) => (
 export const icons = {
     features: [MousePointerClick, ScanSearch, Eraser, FileCode2, Send, History],
     platforms: [brand(windows), brand(siFedora.path), brand(siUbuntu.path), brand(siArchlinux.path)],
+    actions: {installScript: Code},
 };
