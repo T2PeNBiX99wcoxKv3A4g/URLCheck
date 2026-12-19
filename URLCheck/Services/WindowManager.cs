@@ -371,9 +371,9 @@ internal partial class WindowManager
             .SetUseOsDefaultSize(false)
             .SetSize(new(1024, 720))
             .SetMinSize(720, 480)
-            // Only here so that nothing flashes: the native show skips a minimised window, and the
-            // window is hidden outright below either way.
-            .SetMinimized(!ShowMainWindowOnStartup)
+            // Windows creates a hidden start unshown below; the other platforms keep the native
+            // minimized startup until their first render.
+            .SetMinimized(!ShowMainWindowOnStartup && !OperatingSystem.IsWindows())
             .ApplyAppPolicy(AppUrl)
             .RegisterWebMessageReceivedHandler((sender, message) =>
                 _ = NativeBridge.HandleMessageAsync(sender as PhotinoWindow, message))
@@ -426,10 +426,9 @@ internal partial class WindowManager
             if (OperatingSystem.IsWindows())
                 StartMenuShortcut.Refresh(Constants.WindowTitle);
 
-            // Starting hidden keeps the window minimised for now. Hiding a window while its web view
-            // is still starting up leaves that web view permanently blank, so the window stays
-            // minimised — which it renders fine from — until the interface has really rendered, and
-            // only then is hidden the way the close button hides it.
+            // Starting hidden creates the native window without showing it, so nothing flashes on
+            // startup. The window stays unshown until the interface has rendered, then the tray hide
+            // path runs like any other close to tray.
             if (ShowMainWindowOnStartup)
             {
                 MainWindowCreated?.Invoke();
@@ -437,7 +436,7 @@ internal partial class WindowManager
             }
 
             _hideWhenRendered = true;
-            Log.Information("Starting hidden; the window stays minimised until its interface has rendered");
+            Log.Information("Starting hidden; the window stays unshown until its interface has rendered");
 
             // The interface is expected to report in; this makes sure the window still ends up hidden
             // when it cannot (a broken bundle, for instance) instead of sitting in the taskbar.
@@ -453,7 +452,18 @@ internal partial class WindowManager
         // one is hidden, the other destroyed with its parent — so "the last window closed" never
         // comes. The host window is the application; when it goes, the loop ends with it.
         PhotinoApplication.Current.ShutdownMode = PhotinoShutdownMode.OnMainWindowClose;
-        _mainWindow?.WaitForClose();
+
+        if (_mainWindow is { } window)
+        {
+            // On Windows a hidden start must create the window without showing it first: the normal
+            // startup show() displays the window before applying a minimized state, which showed the
+            // main window at launch before it hid to the tray. Linux needs the window realized so its
+            // transparency can be applied, so it keeps the native minimized startup there.
+            if (!ShowMainWindowOnStartup && OperatingSystem.IsWindows())
+                window.Initialize();
+
+            window.WaitForClose();
+        }
     }
 
     /// <summary>
@@ -475,7 +485,7 @@ internal partial class WindowManager
     /// <summary>
     ///     Hides the main window the way the close button does, but only once the interface has really
     ///     rendered. Hiding it any earlier — while the web view is still starting up — leaves that view
-    ///     blank for good, so a hidden start keeps the window minimised until then.
+    ///     blank for good, so a hidden start keeps the window unshown until then.
     /// </summary>
     private void HideWhenRendered()
     {
