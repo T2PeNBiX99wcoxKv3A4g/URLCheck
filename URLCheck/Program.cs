@@ -217,15 +217,14 @@ internal static class Program
             port: 3001,
             relativeDataUrl: true);
 #else
-        var server = StaticServer.Start(
+        // The release page is on the app's own scheme, so the scheme handler answers the data
+        // routes straight from this process; there is no Kestrel listener, socket or port.
+        var server = StaticServer.StartInProcess(
             Constants.DataDirectory,
             typeof(Program).Assembly,
             "Resources/wwwroot",
             DataRoutes.Map,
-            scheme: WindowManager.AppScheme,
-            // Windows temp cleanup removes the socket file of a long-running process, after which
-            // every /data request fails with connection refused; keep the loopback listener there.
-            useUnixSocket: OperatingSystem.IsLinux());
+            scheme: WindowManager.AppScheme);
 #endif
         DataPlaneService.DataUrl = server.DataUrl;
         Log.Information("Data routes at {Url}", server.DataUrl);
