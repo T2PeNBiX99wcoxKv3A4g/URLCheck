@@ -223,7 +223,9 @@ internal static class Program
             "Resources/wwwroot",
             DataRoutes.Map,
             scheme: WindowManager.AppScheme,
-            useUnixSocket: true);
+            // Windows temp cleanup removes the socket file of a long-running process, after which
+            // every /data request fails with connection refused; keep the loopback listener there.
+            useUnixSocket: OperatingSystem.IsLinux());
 #endif
         DataPlaneService.DataUrl = server.DataUrl;
         Log.Information("Data routes at {Url}", server.DataUrl);
