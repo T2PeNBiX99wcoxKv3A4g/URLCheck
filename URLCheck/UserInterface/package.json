@@ -18,7 +18,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.5",
-    "@t2penbix99wcoxkv3a4g/photino-net-utils": "^0.55.4",
+    "@t2penbix99wcoxkv3a4g/photino-net-utils": "^0.56.0",
     "react": "^19",
     "react-dom": "^19",
     "styled-components": "^6.7.0"
