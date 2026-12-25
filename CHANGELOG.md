@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.27.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.26.0..v1.27.0) - 2026-12-25
+
+### ⛰️  Features
+
+- *(site)* Configure the install script action glyph - ([bece60e](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/bece60ee7179497f47644e74f244c6a9b8bbdec5))
+
+### 🐛 Bug Fixes
+
+- *(data)* Keep the data server on loopback on Windows - ([037d51b](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/037d51b6ebae5a166f96a0432da41c60dd8411df))
+- *(site)* Align the scripts page card actions - ([718187a](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/718187a8667afc0642973d234e211bd68e3712c2))
+
+### 🚜 Refactor
+
+- *(data)* Serve release routes in process without Kestrel - ([6de084b](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/6de084b6664823c9c0f6504c85b5c7658af456e4))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([2f99756](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/2f9975635d4e3da46761ce5e792d8c3b8834f182))
+
+### Build
+
+- *(site)* Use Pressroom 0.3 - ([41e9e38](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/41e9e3890621a87cefb14edfceb095021a263003))
+
+
 ## [1.26.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.25.1..v1.26.0) - 2026-12-19
 
 ### ⛰️  Features
