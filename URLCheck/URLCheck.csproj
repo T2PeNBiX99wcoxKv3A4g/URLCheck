@@ -66,7 +66,7 @@
         <PackageReference Include="Photino.NET.Rs" Version="4.4.13" />
         <!-- A dependency is only a minimum version, so the native runtime is named here too and kept at
              the build the managed package was released with. -->
-        <PackageReference Include="Photino.Native.Rs" Version="0.6.2" />
+        <PackageReference Include="Photino.Native.Rs" Version="0.6.4" />
         <PackageReference Include="Serilog" Version="4.*" />
         <PackageReference Include="Serilog.Expressions" Version="5.*"/>
         <PackageReference Include="Serilog.Sinks.Console" Version="6.*" />
