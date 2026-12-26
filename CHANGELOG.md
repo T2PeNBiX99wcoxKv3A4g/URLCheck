@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.27.0..v1.27.1) - 2026-12-26
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([08dcd14](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/08dcd1475aebc6f709783b123700fe98e49cc5a6))
+
+
 ## [1.27.0](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.26.0..v1.27.0) - 2026-12-25
 
 ### ⛰️  Features
