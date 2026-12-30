@@ -512,7 +512,9 @@ export const PopupPage: React.FC = () => {
     const [privateMode, setPrivateMode] = useState(false);
     const [copied, setCopied] = useState(false);
     const [borderless] = useState(() => readPopupFlag("borderless"));
-    const [autoStrip] = useState(() => readPopupFlag("strip"));
+    const [autoStrip, setAutoStrip] = useState(
+        () => seededSettings?.autoStripTrackingParams ?? readPopupFlag("strip")
+    );
     /** A script failed on this URL; shown instead of silently pretending it was handled. */
     const [scriptError, setScriptError] = useState<string | null>(() => readPopupText("scriptError"));
     /* The URL-cleaning rules come from the backend: the embedded list plus every enabled filter list. */
@@ -624,6 +626,7 @@ export const PopupPage: React.FC = () => {
             setUserAgents(payload.settings.userAgents);
             setUserAgentId(payload.settings.selectedUserAgentId);
             setDevices(payload.settings.devices ?? []);
+            setAutoStrip(payload.settings.autoStripTrackingParams);
         };
 
         if (!latestSettingsPayload())
@@ -639,7 +642,9 @@ export const PopupPage: React.FC = () => {
         let cancelled = false;
 
         const unsubscribe = subscribeSettings((payload) => {
-            if (!cancelled) setDevices(payload.settings.devices ?? []);
+            if (cancelled) return;
+            setDevices(payload.settings.devices ?? []);
+            setAutoStrip(payload.settings.autoStripTrackingParams);
         });
 
         return () => {
@@ -668,7 +673,7 @@ export const PopupPage: React.FC = () => {
         return () => document.documentElement.classList.remove("popup-transparent");
     }, [borderless]);
 
-    /* a new URL arriving while the popup is open starts a fresh session */
+    /* Only a link opened from outside the popup arrives here; edits made in the page stay on the history actions. */
     useEffect(() => {
         return Native.on("popup.navigate", (message) => {
             const event = message as { data?: { url?: string; scriptError?: string | null } };
@@ -740,9 +745,10 @@ export const PopupPage: React.FC = () => {
 
     /* tracking parameters are stripped as soon as the popup opens, unless the setting turns it off */
     useEffect(() => {
+        if (!rules || urlRef.current !== arrival.url) return;
         const cleaned = cleanUrl(arrival.url);
         if (cleaned !== arrival.url) dispatch({type: "commit", value: cleaned});
-    }, [arrival, autoStrip, rules]);
+    }, [arrival, rules]);
 
     /* keep the window sized to its content */
     useEffect(() => {
