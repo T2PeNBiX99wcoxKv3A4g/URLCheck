@@ -42,6 +42,7 @@ interface HistoryState {
 type HistoryAction =
     | { type: "edit"; value: string }
     | { type: "commit"; value: string }
+    | { type: "reset"; value: string }
     | { type: "jump"; index: number };
 
 function append(state: HistoryState, value: string): HistoryState {
@@ -66,6 +67,9 @@ function historyReducer(state: HistoryState, action: HistoryAction): HistoryStat
 
         case "commit":
             return append(state, action.value);
+
+        case "reset":
+            return {entries: [action.value], index: 0, editing: false};
 
         case "jump":
             return {...state, index: Math.max(0, Math.min(action.index, state.entries.length - 1)), editing: false};
@@ -486,6 +490,8 @@ export const PopupPage: React.FC = () => {
         editing: false,
     });
     const url = history.entries[history.index];
+    const urlRef = useRef(url);
+    urlRef.current = url;
 
     const seededSettings = latestSettingsPayload()?.settings;
     const [browsers, setBrowsers] = useState<BrowserEntry[]>(() => seededSettings?.browsers ?? []);
@@ -662,17 +668,26 @@ export const PopupPage: React.FC = () => {
         return () => document.documentElement.classList.remove("popup-transparent");
     }, [borderless]);
 
-    /* a new URL arriving while the popup is open replaces the current one */
+    /* a new URL arriving while the popup is open starts a fresh session */
     useEffect(() => {
         return Native.on("popup.navigate", (message) => {
             const event = message as { data?: { url?: string; scriptError?: string | null } };
             if (event.data?.url) {
                 const nextUrl = event.data.url;
-                dispatch({type: "commit", value: nextUrl});
+                dispatch({type: "reset", value: nextUrl});
                 setArrival((previous) => ({url: nextUrl, sequence: previous.sequence + 1}));
                 setStatus(null);
+                setStatusBusy(false);
                 setError(null);
                 setScriptError(event.data.scriptError ?? null);
+                setBrowserMenuOpen(false);
+                setHistoryMenuOpen(false);
+                setForwardMenuOpen(false);
+                setForwardedTo(null);
+                setPrivateMode(false);
+                setCopied(false);
+                setSharing(false);
+                setOpen({domain: false, parameters: false, fragment: false});
             }
         });
     }, []);
@@ -834,10 +849,12 @@ export const PopupPage: React.FC = () => {
     };
 
     const handleCheckStatus = async () => {
+        const checkedUrl = url;
         setStatusBusy(true);
         setError(null);
         try {
-            const result = await checkStatus(url, userAgentId);
+            const result = await checkStatus(checkedUrl, userAgentId);
+            if (urlRef.current !== checkedUrl) return;
             // The pill reports the response's own status — a redirect shows the exact 3xx it is — and
             // the URL box moves straight to the target, with no confirmation.
             if (result.location) {
@@ -851,9 +868,10 @@ export const PopupPage: React.FC = () => {
 
             setStatus(result);
         } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
+            if (urlRef.current === checkedUrl)
+                setError(err instanceof Error ? err.message : String(err));
         } finally {
-            setStatusBusy(false);
+            if (urlRef.current === checkedUrl) setStatusBusy(false);
         }
     };
 
