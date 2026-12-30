@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.27.2](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.27.1..v1.27.2) - 2026-12-30
+
+### 🐛 Bug Fixes
+
+- *(popup)* Keep internal edits distinct from external links - ([a72e257](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/a72e2574216a90af5aae18345bbd6b4295ceafd9))
+- *(popup)* Reset history and state for each opened link - ([afa639a](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/afa639a276b119d0901280a45ee35eff0c63476c))
+- *(popup)* Clean links opened while the popup stays open - ([137e37f](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/137e37fe42ff6fd0cd019148ff3dd662e6be5cee))
+
+### Action
+
+- Update version and update `CHANGELOG.md` - ([1305a02](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/commit/1305a02878e7805d6aec10cc320002ed68264fcd))
+
+
 ## [1.27.1](https://github.com/T2PeNBiX99wcoxKv3A4g/URLCheck/compare/v1.27.0..v1.27.1) - 2026-12-26
 
 ### Action
