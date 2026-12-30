@@ -479,6 +479,7 @@ interface SectionState {
 export const PopupPage: React.FC = () => {
     const t = useTranslation();
     const initialUrl = useMemo(readInitialUrl, []);
+    const [arrival, setArrival] = useState(() => ({url: initialUrl, sequence: 0}));
     const [history, dispatch] = useReducer(historyReducer, {
         entries: [initialUrl],
         index: 0,
@@ -666,7 +667,9 @@ export const PopupPage: React.FC = () => {
         return Native.on("popup.navigate", (message) => {
             const event = message as { data?: { url?: string; scriptError?: string | null } };
             if (event.data?.url) {
-                dispatch({type: "commit", value: event.data.url});
+                const nextUrl = event.data.url;
+                dispatch({type: "commit", value: nextUrl});
+                setArrival((previous) => ({url: nextUrl, sequence: previous.sequence + 1}));
                 setStatus(null);
                 setError(null);
                 setScriptError(event.data.scriptError ?? null);
@@ -722,9 +725,9 @@ export const PopupPage: React.FC = () => {
 
     /* tracking parameters are stripped as soon as the popup opens, unless the setting turns it off */
     useEffect(() => {
-        const cleaned = cleanUrl(initialUrl);
-        if (cleaned !== initialUrl) dispatch({type: "commit", value: cleaned});
-    }, [initialUrl, autoStrip, rules]);
+        const cleaned = cleanUrl(arrival.url);
+        if (cleaned !== arrival.url) dispatch({type: "commit", value: cleaned});
+    }, [arrival, autoStrip, rules]);
 
     /* keep the window sized to its content */
     useEffect(() => {
